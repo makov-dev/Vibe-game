@@ -328,8 +328,17 @@ function contest(playerDiceCount, enemyDiceCount, label, isAction) {
   const w = S.equipped.weapon;
   if (!isAction && w === "Ax") playerRolls = playerRolls.map(r => r + 1);
   if (!isAction && w === "Shield") enemyRolls = enemyRolls.map(r => (r <= 2 ? 0 : r));
-  if (!isAction && hasTrait("Courageous")) playerRolls = playerRolls.map(r => r === 1 ? 1 + Math.floor(Math.random() * 6) : r);
+  // Courageous: if you roll a 1 in combat, re-roll ALL your dice
+  if (!isAction && hasTrait("Courageous") && playerRolls.includes(1)) {
+    playerRolls = rollD6(playerDiceCount);
+    diceLog("Courageous: rolled a 1 -- re-rolled all dice");
+  }
   if (isAction && hasTrait("Curious")) playerRolls = playerRolls.map(r => r === 1 ? 1 + Math.floor(Math.random() * 6) : r);
+  // Ax: may re-roll 1 die during action rolls
+  if (isAction && w === "Ax") {
+    const i = playerRolls.indexOf(1);
+    if (i >= 0) { playerRolls[i] = 1 + Math.floor(Math.random() * 6); diceLog("Ax: re-rolled one die in action"); }
+  }
 
   let pTotal = sum(playerRolls), eTotal = sum(enemyRolls);
   if (!isAction && w === "Dagger") pTotal += 1;
@@ -355,9 +364,18 @@ function contest(playerDiceCount, enemyDiceCount, label, isAction) {
 function combat(enemyName, baseEnemyDice, onWin, onLose) {
   let enemyDice = baseEnemyDice;
   if (hasTrait("Ruthless")) {
+    // Ruthless: roll 1 die; on 6, enemy loses 1 die. With Dagger equipped, keep rolling while 6.
     let rr = rollD6(1)[0];
     diceLog("Ruthless surprise roll: " + rr);
-    while (rr === 6 && enemyDice > 1) { enemyDice--; rr = rollD6(1)[0]; diceLog("Ruthless: another " + rr + " -- enemy now " + enemyDice + " dice"); }
+    if (rr === 6 && enemyDice > 1) {
+      enemyDice--;
+      while (S.equipped.weapon === "Dagger") {
+        rr = rollD6(1)[0];
+        diceLog("Ruthless+Dagger: another " + rr);
+        if (rr !== 6 || enemyDice <= 1) break;
+        enemyDice--;
+      }
+    }
     if (enemyDice < baseEnemyDice) print('<span class="system">Ruthless! Enemy starts with ' + enemyDice + ' dice instead of ' + baseEnemyDice + '.</span>', "system");
   }
   let bonusDice = 0;
@@ -366,6 +384,13 @@ function combat(enemyName, baseEnemyDice, onWin, onLose) {
     if (sr <= 2) { bonusDice = 1; diceLog("Spear (" + sr + "): +1 die this combat"); }
   }
   print('<span class="danger-text">!! Combat with ' + enemyName + '! You roll ' + (totalDice() + bonusDice) + 'd6 vs their ' + enemyDice + 'd6.</span>');
+
+  // Pre-combat escapes: Ignorant (leave location) or Pebble (discard to avoid fight)
+  const preOpts = [];
+  if (hasTrait("Ignorant")) preOpts.push({ label: "Ignore the fight and leave [Ignorant]", fn: () => { print('<span class="system">Ignorant: you leave the location without a fight.</span>', "system"); onLose(true); } });
+  if (hasItem("Pebble")) preOpts.push({ label: "Discard Pebble to avoid the fight", fn: () => { removeItem("Pebble"); print('<span class="system">You toss the pebble as a distraction and slip away.</span>', "system"); updateStatus(); updateInventory(); onLose(true); } });
+  preOpts.push({ label: "!! Roll for combat", fn: doRound });
+  showChoices(preOpts);
 
   function doRound() {
     const result = contest(totalDice() + bonusDice, enemyDice, enemyName, false);
@@ -384,18 +409,22 @@ function combat(enemyName, baseEnemyDice, onWin, onLose) {
     } else tryPerish(onLose);
   }
   function afterWin(result) {
-    if (hasTrait("Compassionate")) {
+    // Post-win optional trait actions (PDF: "you MAY take pity / pray")
+    const opts = [];
+    if (hasTrait("Compassionate")) opts.push({ label: "Take pity [Compassionate]", fn: () => {
       const cr = rollD6(1)[0]; diceLog("Compassionate pity roll: " + cr);
-      if (cr <= 2) { print('<span class="system">Compassionate: you take pity -- the fight repeats!</span>', "system", true); showChoices([{ label: "Fight again", fn: doRound }]); return; }
-      S.marks += result.enemyDiceCount; print('<span class="system">Compassionate: you spare them. Gained ' + result.enemyDiceCount + ' Marks.</span>', "system", true); updateStatus();
-    }
-    if (hasTrait("Devoted")) {
+      if (cr <= 2) { print('<span class="system">You take pity -- the fight repeats!</span>', "system", true); showChoices([{ label: "Fight again", fn: doRound }]); }
+      else { S.marks += result.enemyDiceCount; print('<span class="system">You spare them. Gained ' + result.enemyDiceCount + ' Marks.</span>', "system", true); updateStatus(); onWin(); }
+    }});
+    if (hasTrait("Devoted")) opts.push({ label: "Pray for the enemy [Devoted]", fn: () => {
       const dr = rollD6(1)[0]; diceLog("Devoted prayer roll: " + dr);
-      if (dr === 6 && S.shadows.length < S.maxShadows) { addPermanentShadow("Restored Shadow"); print('<span class="system">Devoted: your prayer is answered -- a shadow is replenished!</span>', "system", true); updateStatus(); }
-    }
-    onWin();
+      if (dr === 6 && S.shadows.length < S.maxShadows) { addPermanentShadow("Restored Shadow"); print('<span class="system">Your prayer is answered -- a shadow is replenished!</span>', "system", true); updateStatus(); }
+      onWin();
+    }});
+    opts.push({ label: "Continue", fn: onWin });
+    showChoices(opts);
   }
-  showChoices([{ label: "!! Roll for combat", fn: doRound }]);
+
 }
 
 function tryPerish(onLose) {
@@ -414,7 +443,10 @@ function perish(onLose) {
   S.equipped = { weapon: null, mundane: null };
   updateStatus(); updateInventory();
   print("You wake up in the cave again, naked in the darkness. Your traits, skills and permanent shadows remain...");
-  setTimeout(() => { if (onLose) onLose(false); else goCamp(); }, 100);
+  setTimeout(() => {
+    if (S.phase === "prologue") { if (onLose) onLose(false); }
+    else goCamp();
+  }, 100);
 }
 
 function actionRoll(actionDice) { return contest(totalDice(), actionDice, "action", true).win; }
@@ -556,11 +588,10 @@ function goCamp() {
 function restAtFire() {
   print("You rest at the fire of will. You wake from a dream -- every location restarts. Traits/skills/items kept.");
   S.exploredThisRest = []; S.tempShadows = 0; S.blackCat = false; S.eloquentFrog = false; S.currentLocation = null;
-  if (hasSkill("Sloth")) {
-    let restored = 0;
-    while (S.shadows.length < S.maxShadows) { S.shadows.push({ name: "Restored Shadow", trait: null, item: null }); restored++; }
-    if (restored > 0) print('<span class="system">Sloth replenishes all your permanent shadows.</span>', "system");
-  }
+  // Resting at the Fire of Will restores any Shadows you lost (base rule)
+  let restored = 0;
+  while (S.shadows.length < S.maxShadows) { S.shadows.push({ name: "Restored Shadow", trait: null, item: null }); restored++; }
+  if (restored > 0) print('<span class="system">You rest at the Fire of Will -- all lost shadows are restored.</span>', "system");
   updateStatus(); updateInventory(); goCamp();
 }
 
