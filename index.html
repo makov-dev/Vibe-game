@@ -228,6 +228,7 @@ function freshState() {
     currentLocation: null,
     hasAeneas: false,
     contractCard: false,
+    talkedThisVisit: false,
   };
 }
 
@@ -239,12 +240,13 @@ const diceEl = document.getElementById("dice-log");
 const overlayEl = document.getElementById("overlay");
 const invEl = document.getElementById("inventory-panel");
 
-function print(text, cls = "narrative", scrollBottom = false) {
+function print(text, cls = "narrative") {
   const div = document.createElement("div");
   div.className = cls;
   div.innerHTML = text;
   storyEl.appendChild(div);
-  storyEl.scrollTop = scrollBottom ? storyEl.scrollHeight : 0;
+  // show the new text at the top of the visible area as it appears
+  storyEl.scrollTop = Math.max(0, div.offsetTop - 8);
 }
 function clearStory() { storyEl.innerHTML = ""; }
 
@@ -395,14 +397,14 @@ function combat(enemyName, baseEnemyDice, onWin, onLose) {
   function doRound() {
     const result = contest(totalDice() + bonusDice, enemyDice, enemyName, false);
     if (result.win) {
-      print('<span class="ok-text">You won the round. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "ok-text", true);
+      print('<span class="ok-text">You won the round. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "ok-text");
       afterWin(result);
     } else loseRound(result);
   }
   function loseRound(result) {
     if (S.shadows.length > 0 || S.tempShadows > 0) {
-      if (S.tempShadows > 0) { S.tempShadows--; print('<span class="danger-text">A temporary shadow perishes. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text", true); }
-      else { S.shadows.pop(); print('<span class="danger-text">A shadow perishes. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text", true); }
+      if (S.tempShadows > 0) { S.tempShadows--; print('<span class="danger-text">A temporary shadow perishes. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text"); }
+      else { S.shadows.pop(); print('<span class="danger-text">A shadow perishes. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text"); }
       updateStatus();
       if (S.shadows.length > 0 || S.tempShadows > 0) showChoices([{ label: "Fight on!", fn: doRound }]);
       else tryPerish(onLose);
@@ -413,12 +415,12 @@ function combat(enemyName, baseEnemyDice, onWin, onLose) {
     const opts = [];
     if (hasTrait("Compassionate")) opts.push({ label: "Take pity [Compassionate]", fn: () => {
       const cr = rollD6(1)[0]; diceLog("Compassionate pity roll: " + cr);
-      if (cr <= 2) { print('<span class="system">You take pity -- the fight repeats!</span>', "system", true); showChoices([{ label: "Fight again", fn: doRound }]); }
-      else { S.marks += result.enemyDiceCount; print('<span class="system">You spare them. Gained ' + result.enemyDiceCount + ' Marks.</span>', "system", true); updateStatus(); onWin(); }
+      if (cr <= 2) { print('<span class="system">You take pity -- the fight repeats!</span>', "system"); showChoices([{ label: "Fight again", fn: doRound }]); }
+      else { S.marks += result.enemyDiceCount; print('<span class="system">You spare them. Gained ' + result.enemyDiceCount + ' Marks.</span>', "system"); updateStatus(); onWin(); }
     }});
     if (hasTrait("Devoted")) opts.push({ label: "Pray for the enemy [Devoted]", fn: () => {
       const dr = rollD6(1)[0]; diceLog("Devoted prayer roll: " + dr);
-      if (dr === 6 && S.shadows.length < S.maxShadows) { addPermanentShadow("Restored Shadow"); print('<span class="system">Your prayer is answered -- a shadow is replenished!</span>', "system", true); updateStatus(); }
+      if (dr === 6 && S.shadows.length < S.maxShadows) { addPermanentShadow("Restored Shadow"); print('<span class="system">Your prayer is answered -- a shadow is replenished!</span>', "system"); updateStatus(); }
       onWin();
     }});
     opts.push({ label: "Continue", fn: onWin });
@@ -431,9 +433,9 @@ function tryPerish(onLose) {
   if (hasTrait("Coward")) {
     const flee = rollD6(1)[0];
     diceLog("Coward: rolled " + flee + " -- need 1-2 to flee");
-    if (flee <= 2) { print('<span class="ok-text">You flee the battle and leave the location!</span>', "ok-text", true); onLose(true); return; }
+    if (flee <= 2) { print('<span class="ok-text">You flee the battle and leave the location!</span>', "ok-text"); onLose(true); return; }
   }
-  print('<span class="danger-text">All shadows are gone. You fully perish...</span>', "danger-text", true);
+  print('<span class="danger-text">All shadows are gone. You fully perish...</span>', "danger-text");
   perish(onLose);
 }
 
@@ -548,6 +550,7 @@ function prologueHouse() {
 
 // ==================== CAMP / FIRE OF WILL ====================
 function goCamp() {
+  if (S.phase !== "camp") S.talkedThisVisit = false;  // once per return to camp
   S.phase = "camp";
   S.exploredThisRest = [];
   clearStory();
@@ -558,7 +561,7 @@ function goCamp() {
     { label: "Rest at the fire of will", fn: restAtFire },
     { label: "Assign trait & equip", fn: equipMenu },
   ];
-  if (S.hasAeneas && S.aeneasAlive) opts.push({ label: "Talk to Aeneas", fn: talkAeneas });
+  if (S.hasAeneas && S.aeneasAlive && !S.talkedThisVisit) opts.push({ label: "Talk to Aeneas", fn: talkAeneas });
   if (hasSkill("Sloth") && S.shadows.length < S.maxShadows) {
     opts.push({ label: "Sloth: restore lost shadows", fn: () => {
       while (S.shadows.length < S.maxShadows) S.shadows.push({ name: "Restored Shadow", trait: null, item: null });
@@ -621,6 +624,7 @@ function equipMenu() {
 }
 
 function talkAeneas() {
+  S.talkedThisVisit = true;
   const lines = [
     '"Oh, you startled me. Thought it was the barbed man while I dozed off. It lurks around the camp, but never comes near the fire."',
     '"Strange that the fire never ceases to burn, but I am grateful. Keeps all sorts of dangers away."',
@@ -654,6 +658,7 @@ const LOCATIONS = [
 ];
 
 function exploreForest() {
+  S.phase = "forest";
   const encounterRoll = rollD6(1)[0];
   diceLog("Exploration roll: " + encounterRoll);
   if (encounterRoll === 1) {
@@ -801,11 +806,11 @@ function villageHoard() {
     function hoardRound() {
       round++;
       const result = contest(totalDice(), 2 + round, "Pale Hoard", false);
-      if (result.win) { print('<span class="ok-text">You fend them off! (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "ok-text", true); villageGarden(); }
+      if (result.win) { print('<span class="ok-text">You fend them off! (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "ok-text"); villageGarden(); }
       else {
         if (S.shadows.length > 0 || S.tempShadows > 0) {
           if (S.tempShadows > 0) S.tempShadows--; else S.shadows.pop();
-          print('<span class="danger-text">A shadow is lost! (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text", true);
+          print('<span class="danger-text">A shadow is lost! (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text");
           updateStatus();
           if (S.shadows.length > 0 || S.tempShadows > 0) showChoices([{ label: "Fight on!", fn: hoardRound }]);
           else tryPerish(() => leaveLocation());
@@ -1001,11 +1006,11 @@ function locCabin() {
     let wins = 0, hagDice = 9;
     function hagRound() {
       const r = contest(totalDice(), hagDice, "Nine Tailed Witch", false);
-      if (r.win) { wins++; hagDice = Math.max(1, hagDice - 1); print('<span class="ok-text">Hit ' + wins + '/9! Hag now rolls ' + hagDice + ' dice. (' + r.playerTotal + ' vs ' + r.enemyTotal + ')</span>', "ok-text", true);
+      if (r.win) { wins++; hagDice = Math.max(1, hagDice - 1); print('<span class="ok-text">Hit ' + wins + '/9! Hag now rolls ' + hagDice + ' dice. (' + r.playerTotal + ' vs ' + r.enemyTotal + ')</span>', "ok-text");
         if (wins >= 9) { gainSpecial("Cat Talisman"); S.flags.hagSlain = true; print('<span class="system">You slew the witch! Gained <b>Cat Talisman</b>!</span>', "system"); updateInventory(); leaveLocation(); }
         else showChoices([{ label: "Strike again!", fn: hagRound }]);
       } else {
-        if (S.shadows.length > 0) { S.shadows.pop(); print('<span class="danger-text">A shadow perishes! (' + r.playerTotal + ' vs ' + r.enemyTotal + ')</span>', "danger-text", true); updateStatus(); if (S.shadows.length > 0) showChoices([{ label: "Continue fighting", fn: hagRound }]); else perish(() => leaveLocation()); }
+        if (S.shadows.length > 0) { S.shadows.pop(); print('<span class="danger-text">A shadow perishes! (' + r.playerTotal + ' vs ' + r.enemyTotal + ')</span>', "danger-text"); updateStatus(); if (S.shadows.length > 0) showChoices([{ label: "Continue fighting", fn: hagRound }]); else perish(() => leaveLocation()); }
         else perish(() => leaveLocation());
       }
     }
