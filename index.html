@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echoes of Shadows â€” Chapter One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Shadows+Into+Light&family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #000;
+    --paper: #f5f3ee;
+    --paper-aged: #ece8df;
+    --gray-accent: #676161;
+    --gray-light: #a8a4a0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #d8d4cc;
+    color: var(--ink);
+    font-family: 'Lato', Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.015) 2px, rgba(0,0,0,0.015) 4px);
+  }
+  #page {
+    width: 100%;
+    max-width: 595px;
+    min-height: 842px;
+    background: var(--paper);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.08);
+    padding: 40px 48px;
+    position: relative;
+  }
+  #page::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid rgba(0,0,0,0.55); pointer-events: none; border-radius: 2px; }
+  #page::after { content: ''; position: absolute; inset: 11px; border: 0.5px solid rgba(0,0,0,0.3); pointer-events: none; border-radius: 2px; }
+
+  #title-screen { text-align: center; padding-top: 10px; }
+  #title-screen .cover-art { width: 100%; max-width: 380px; filter: grayscale(1) contrast(1.1); border: 1px solid rgba(0,0,0,0.3); margin-bottom: 24px; }
+  #title-screen h1 {
+    font-family: 'Shadows Into Light', 'Caveat', cursive;
+    font-size: 3.2em; letter-spacing: 0.15em; line-height: 1.1;
+    text-transform: uppercase; text-shadow: 2px 2px 0 rgba(0,0,0,0.18); margin-bottom: 4px;
+  }
+  #title-screen h1 .echo { display: block; opacity: 0.35; transform: translate(3px, 2px); font-size: 0.95em; }
+  #title-screen h2 { font-family: 'Shadows Into Light', cursive; font-size: 1.3em; letter-spacing: 0.4em; color: var(--gray-accent); text-transform: uppercase; margin-bottom: 12px; }
+  #title-screen .byline { font-size: 0.8em; color: var(--gray-accent); font-style: italic; margin-bottom: 36px; }
+
+  .btn {
+    display: inline-block; background: var(--paper); color: var(--ink);
+    border: 1.5px solid var(--ink); padding: 10px 28px;
+    font-family: 'Lato', Arial, sans-serif; font-size: 0.95em; font-weight: bold;
+    cursor: pointer; margin: 5px; transition: all 0.15s;
+    border-radius: 3px 6px 4px 7px / 6px 4px 7px 3px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 rgba(0,0,0,0.3); transform: translate(-1px, -1px); }
+  .btn.small { padding: 5px 14px; font-size: 0.8em; }
+  .btn.danger { background: #e8e4dc; }
+  .btn.danger:hover { background: #1a1a1a; }
+
+  #game-ui { display: none; }
+  #game-ui.visible { display: block; }
+  .hidden { display: none !important; }
+
+  .chapter-header { text-align: center; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 16px; }
+  .chapter-header .title-hand { font-family: 'Shadows Into Light', cursive; font-size: 2em; letter-spacing: 0.12em; text-transform: uppercase; }
+  .chapter-header .sub { font-size: 0.75em; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gray-accent); }
+
+  #status-bar {
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    border: 1px solid rgba(0,0,0,0.5); border-radius: 4px 8px 5px 9px / 8px 5px 9px 4px;
+    padding: 8px 14px; font-size: 0.72em; margin-bottom: 6px;
+    background: var(--paper-aged); justify-content: center;
+  }
+  .stat { color: var(--gray-accent); }
+  .stat b { color: var(--ink); }
+
+  #dice-log { font-size: 0.72em; color: var(--gray-accent); text-align: center; margin-bottom: 8px; font-style: italic; min-height: 18px; }
+
+  #story {
+    border: 1px solid rgba(0,0,0,0.4); border-radius: 6px 3px 8px 4px / 3px 8px 4px 6px;
+    padding: 20px 24px; margin-bottom: 12px; min-height: 280px; max-height: 50vh;
+    overflow-y: auto; line-height: 1.65; font-size: 0.88em; background: var(--paper);
+  }
+  #story .narrative { color: var(--ink); margin-bottom: 10px; }
+  #story .dialogue { color: #333; font-style: italic; margin-bottom: 10px; padding-left: 16px; border-left: 2px solid var(--gray-light); }
+  #story .system { color: var(--gray-accent); font-size: 0.85em; margin-bottom: 10px; font-style: italic; }
+  #story .danger-text { color: #000; font-weight: bold; margin-bottom: 10px; }
+  #story .ok-text { color: #2a2a2a; margin-bottom: 10px; }
+
+  #choices { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+
+  #inventory-panel {
+    display: none; border: 1px solid rgba(0,0,0,0.5);
+    border-radius: 5px 9px 4px 8px / 9px 4px 8px 5px;
+    padding: 10px 16px; margin-bottom: 10px; font-size: 0.75em; background: var(--paper-aged);
+  }
+  #inventory-panel.visible { display: block; }
+  #inventory-panel h3 {
+    font-family: 'Shadows Into Light', cursive; font-size: 1.3em; letter-spacing: 0.1em;
+    text-transform: uppercase; border-bottom: 1px solid var(--gray-light); padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .inv-section { margin: 3px 0; }
+  .inv-section b { text-transform: uppercase; font-size: 0.9em; letter-spacing: 0.05em; }
+
+  .page-deco { text-align: center; margin-top: 16px; }
+  .page-deco .wire { width: 100%; max-width: 400px; display: block; margin: 0 auto; filter: grayscale(1); opacity: 0.7; }
+  .page-deco .figure { height: 36px; filter: grayscale(1); opacity: 0.75; margin-top: 6px; }
+
+  #overlay {
+    display: none; position: fixed; inset: 0; background: var(--paper); z-index: 100;
+    align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 60px 40px;
+  }
+  #overlay.show { display: flex; }
+  #overlay h1 {
+    font-family: 'Shadows Into Light', cursive; font-size: 3em; letter-spacing: 0.15em;
+    text-transform: uppercase; text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+    margin-bottom: 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px;
+  }
+  #overlay p { max-width: 480px; line-height: 1.8; font-size: 0.95em; margin-bottom: 36px; }
+
+
+  .cover-art-css {
+    width: 100%; max-width: 380px; height: 240px; margin: 0 auto 24px;
+    border: 1px solid rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(ellipse 120px 90px at 50% 62%, transparent 58%, rgba(0,0,0,0.5) 60%, transparent 64%),
+      radial-gradient(ellipse 160px 130px at 50% 60%, transparent 55%, rgba(0,0,0,0.35) 58%, transparent 62%),
+      radial-gradient(ellipse 200px 170px at 50% 58%, transparent 52%, rgba(0,0,0,0.22) 56%, transparent 60%),
+      linear-gradient(#efece6, #e2ded4);
+  }
+  .cover-figure { width: 34px; height: 90px; background: #111; border-radius: 16px 16px 4px 4px; position: relative; }
+  .cover-figure::before { content: ''; position: absolute; top: -14px; left: 4px; width: 26px; height: 26px; background: #111; border-radius: 50% 50% 40% 40%; }
+  .cover-figure::after { content: ''; position: absolute; bottom: -26px; left: 10px; width: 14px; height: 30px; background: linear-gradient(rgba(0,0,0,0.5), transparent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .wire-css { width: 100%; max-width: 400px; height: 10px; margin: 0 auto; border-top: 2px solid rgba(0,0,0,0.55); border-bottom: 1px solid rgba(0,0,0,0.3); }
+  .figure-css { width: 16px; height: 34px; margin: 6px auto 0; background: #111; border-radius: 8px 8px 2px 2px; opacity: 0.75; }
+  @media (max-width: 640px) {
+    #page { padding: 24px 20px; }
+    #title-screen h1 { font-size: 2.2em; }
+    #story { font-size: 0.82em; }
+  }
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="title-screen">
+    <img class="cover-art" src="cover.jpg" alt="Echoes of Shadows cover art â€” a hooded figure before a thorny maw">
+    <h1>Echoes<br>of<br>Shadows<span class="echo">Echoes of Shadows</span></h1>
+    <h2>â€” Chapter One â€”</h2>
+    <p class="byline">Story telling game by Fogbound Tom</p>
+    <button class="btn" onclick="startGame()">Begin</button>
+  </div>
+
+  <div id="game-ui">
+    <div class="chapter-header">
+      <div class="title-hand">Echoes of Shadows</div>
+      <div class="sub">Chapter One</div>
+    </div>
+    <div id="status-bar"></div>
+    <div id="dice-log"></div>
+    <div id="story"></div>
+    <div id="inventory-panel"></div>
+    <div id="choices"></div>
+    <div class="page-deco"><div class="wire-css"></div><div class="figure-css"></div></div>
+  </div>
+</div>
+
+<div id="overlay">
+  <h1 id="overlay-title"></h1>
+  <p id="overlay-text"></p>
+  <button class="btn" onclick="location.reload()">Awaken Again</button>
+</div>
+
+<script>
+"use strict";
+// ==================== DICE ENGINE ====================
+function rollD6(n = 1) {
+  const rolls = [];
+  for (let i = 0; i < n; i++) rolls.push(1 + Math.floor(Math.random() * 6));
+  return rolls;
+}
+function sum(arr) { return arr.reduce((a, b) => a + b, 0); }
+function fmtRolls(rolls) { return rolls.join(" + ") + " = " + sum(rolls); }
+
+// ==================== CARD DATA ====================
+const WEAPONS = ["Ax","Spear","Dagger","Whip","Mace","Shield","Sickle","Pitchfork"];
+const MUNDANE_POOL = ["Pebble","Sack","Tool","Bird feed","Egg","Bitter concoction","Barbed Doll","Thorn ring","Dowsing rod","Throwing bones","Pickled Nails","Wiggling sprout","Folded prayer","Red string","Bottled shadow","Mysterious tonic","Silver powder","Red Wine"];
+const ALL_ITEM_POOL = WEAPONS.concat(MUNDANE_POOL);
+
+// ==================== GAME STATE ====================
+let S = {};
+
+function freshState() {
+  return {
+    phase: "prologue",
+    traits: [],
+    assignedTrait: null,
+    skills: [],
+    shadows: [],
+    maxShadows: 0,
+    tempShadows: 0,
+    items: [],
+    equipped: { weapon: null, mundane: null },
+    specialItems: [],
+    marks: 0,
+    clues: [],
+    flags: {},
+    exploredThisRest: [],
+    aeneasAlive: true,
+    blackCat: false,
+    eloquentFrog: false,
+    currentLocation: null,
+    hasAeneas: false,
+    contractCard: false,
+  };
+}
+
+// ==================== UI HELPERS ====================
+const storyEl = document.getElementById("story");
+const choicesEl = document.getElementById("choices");
+const statusEl = document.getElementById("status-bar");
+const diceEl = document.getElementById("dice-log");
+const overlayEl = document.getElementById("overlay");
+const invEl = document.getElementById("inventory-panel");
+
+function print(text, cls = "narrative", scrollBottom = false) {
+  const div = document.createElement("div");
+  div.className = cls;
+  div.innerHTML = text;
+  storyEl.appendChild(div);
+  storyEl.scrollTop = scrollBottom ? storyEl.scrollHeight : 0;
+}
+function clearStory() { storyEl.innerHTML = ""; }
+
+function showChoices(options) {
+  choicesEl.innerHTML = "";
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "btn" + (opt.danger ? " danger" : "") + (opt.small ? " small" : "");
+    btn.textContent = opt.label;
+    btn.onclick = opt.fn;
+    choicesEl.appendChild(btn);
+  });
+}
+
+function updateStatus() {
+  const shadowCount = S.shadows.length + S.tempShadows;
+  const eq = [];
+  if (S.equipped.weapon) eq.push("W:" + S.equipped.weapon);
+  if (S.equipped.mundane) eq.push("M:" + S.equipped.mundane);
+  statusEl.innerHTML =
+    '<span class="stat">SHADOWS <b>' + shadowCount + '</b></span>' +
+    '<span class="stat">MARKS <b>' + S.marks + '</b></span>' +
+    '<span class="stat">TRAIT <b>' + (S.assignedTrait || 'â€”') + '</b></span>' +
+    '<span class="stat">SKILLS <b>' + (S.skills.join(", ") || 'â€”') + '</b></span>' +
+    '<span class="stat">CLUES <b>' + S.clues.length + '</b></span>' +
+    '<span class="stat">EQUIPPED <b>' + (eq.join(" ") || 'â€”') + '</b></span>';
+}
+
+function updateInventory() {
+  const has = S.items.length || S.specialItems.length || S.clues.length || S.traits.length;
+  invEl.classList.toggle("visible", !!has);
+  if (!has) return;
+  let html = "<h3>Possessions</h3>";
+  if (S.traits.length) html += '<div class="inv-section"><b>Traits:</b> ' + S.traits.join(", ") + "</div>";
+  if (S.specialItems.length) html += '<div class="inv-section"><b>Special:</b> ' + S.specialItems.join(", ") + "</div>";
+  if (S.items.length) html += '<div class="inv-section"><b>Items:</b> ' + S.items.join(", ") + "</div>";
+  if (S.clues.length) html += '<div class="inv-section"><b>Clues:</b> ' + S.clues.join("; ") + "</div>";
+  invEl.innerHTML = html;
+}
+
+function diceLog(text) { diceEl.innerHTML = text; }
+
+function showEnding(title, text) {
+  document.getElementById("overlay-title").textContent = title;
+  document.getElementById("overlay-text").innerHTML = text;
+  overlayEl.classList.add("show");
+}
+
+// ==================== MECHANICS ====================
+function totalDice() { return 1 + S.shadows.length + S.tempShadows; }
+function hasTrait(t) { return S.assignedTrait === t || S.shadows.some(s => s.trait === t); }
+function hasSkill(s) { return S.skills.includes(s); }
+function hasSpecialItem(i) { return S.specialItems.includes(i); }
+function hasItem(i) { return S.items.includes(i) || S.equipped.weapon === i || S.equipped.mundane === i; }
+function hasClue() { return S.clues.length >= 1; }
+function removeItem(i) {
+  let idx = S.items.indexOf(i);
+  if (idx >= 0) { S.items.splice(idx, 1); return true; }
+  idx = S.specialItems.indexOf(i);
+  if (idx >= 0) { S.specialItems.splice(idx, 1); return true; }
+  if (S.equipped.weapon === i) { S.equipped.weapon = null; return true; }
+  if (S.equipped.mundane === i) { S.equipped.mundane = null; return true; }
+  return false;
+}
+function gainItem(i) { S.items.push(i); }
+function gainSpecial(i) { S.specialItems.push(i); }
+function gainTrait(t) { if (!S.traits.includes(t)) { S.traits.push(t); return true; } return false; }
+function gainSkill(s) { if (!S.skills.includes(s)) { S.skills.push(s); return true; } return false; }
+function addPermanentShadow(name) {
+  S.shadows.push({ name, trait: null, item: null });
+  S.maxShadows = Math.max(S.maxShadows, S.shadows.length);
+}
+
+// contest: playerDiceCount vs enemyDiceCount. isAction=true for action rolls.
+function contest(playerDiceCount, enemyDiceCount, label, isAction) {
+  label = label || "";
+  isAction = !!isAction;
+  let playerRolls = rollD6(playerDiceCount);
+  let enemyRolls = rollD6(enemyDiceCount);
+
+  const w = S.equipped.weapon;
+  if (!isAction && w === "Ax") playerRolls = playerRolls.map(r => r + 1);
+  if (!isAction && w === "Shield") enemyRolls = enemyRolls.map(r => (r <= 2 ? 0 : r));
+  if (!isAction && hasTrait("Courageous")) playerRolls = playerRolls.map(r => r === 1 ? 1 + Math.floor(Math.random() * 6) : r);
+  if (isAction && hasTrait("Curious")) playerRolls = playerRolls.map(r => r === 1 ? 1 + Math.floor(Math.random() * 6) : r);
+
+  let pTotal = sum(playerRolls), eTotal = sum(enemyRolls);
+  if (!isAction && w === "Dagger") pTotal += 1;
+  if (!isAction && w === "Pitchfork") {
+    const threes = playerRolls.filter(r => r === 3).length;
+    const sorted = enemyRolls.slice().sort((a,b)=>a-b);
+    for (let i = 0; i < threes && i < sorted.length; i++) sorted[i] = 0;
+    eTotal = sum(sorted);
+  }
+  if (!isAction && w === "Mace") {
+    const mr = rollD6(1)[0];
+    if (mr <= 3 && enemyRolls.length) { const hi = Math.max.apply(null, enemyRolls); enemyRolls = enemyRolls.map(r => r === hi ? rollD6(1)[0] : r); eTotal = sum(enemyRolls); diceLog("Mace (" + mr + "): re-rolled enemy highest"); }
+  }
+  if (!isAction && w === "Sickle" && enemyRolls.length && playerRolls.length) {
+    if (enemyRolls.every(e => playerRolls.every(p => e > p))) { playerRolls = rollD6(playerDiceCount); pTotal = sum(playerRolls); diceLog("Sickle: re-rolled your dice"); }
+  }
+
+  diceLog("You [" + fmtRolls(playerRolls) + (w === "Dagger" ? "+1" : "") + "] vs " + (label || "enemy") + " [" + fmtRolls(enemyRolls) + "]");
+  if (pTotal === eTotal) { diceLog("Tie â€” rolling againâ€¦"); return contest(playerDiceCount, enemyDiceCount, label, isAction); }
+  return { win: pTotal > eTotal, playerRolls, enemyRolls, playerTotal: pTotal, enemyTotal: eTotal, enemyDiceCount };
+}
+
+function combat(enemyName, baseEnemyDice, onWin, onLose) {
+  let enemyDice = baseEnemyDice;
+  if (hasTrait("Ruthless")) {
+    let rr = rollD6(1)[0];
+    diceLog("Ruthless surprise roll: " + rr);
+    while (rr === 6 && enemyDice > 1) { enemyDice--; rr = rollD6(1)[0]; diceLog("Ruthless: another " + rr + " â€” enemy now " + enemyDice + " dice"); }
+    if (enemyDice < baseEnemyDice) print('<span class="system">Ruthless! Enemy starts with ' + enemyDice + ' dice instead of ' + baseEnemyDice + '.</span>', "system");
+  }
+  let bonusDice = 0;
+  if (S.equipped.weapon === "Spear") {
+    const sr = rollD6(1)[0];
+    if (sr <= 2) { bonusDice = 1; diceLog("Spear (" + sr + "): +1 die this combat"); }
+  }
+  print('<span class="danger-text">âš” Combat with ' + enemyName + '! You roll ' + (totalDice() + bonusDice) + 'd6 vs their ' + enemyDice + 'd6.</span>');
+
+  function doRound() {
+    const result = contest(totalDice() + bonusDice, enemyDice, enemyName, false);
+    if (result.win) {
+      print('<span class="ok-text">You won the round. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "ok-text", true);
+      afterWin(result);
+    } else loseRound(result);
+  }
+  function loseRound(result) {
+    if (S.shadows.length > 0 || S.tempShadows > 0) {
+      if (S.tempShadows > 0) { S.tempShadows--; print('<span class="danger-text">A temporary shadow perishes. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text", true); }
+      else { S.shadows.pop(); print('<span class="danger-text">A shadow perishes. (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text", true); }
+      updateStatus();
+      if (S.shadows.length > 0 || S.tempShadows > 0) showChoices([{ label: "Fight on!", fn: doRound }]);
+      else tryPerish(onLose);
+    } else tryPerish(onLose);
+  }
+  function afterWin(result) {
+    if (hasTrait("Compassionate")) {
+      const cr = rollD6(1)[0]; diceLog("Compassionate pity roll: " + cr);
+      if (cr <= 2) { print('<span class="system">Compassionate: you take pity â€” the fight repeats!</span>', "system", true); showChoices([{ label: "Fight again", fn: doRound }]); return; }
+      S.marks += result.enemyDiceCount; print('<span class="system">Compassionate: you spare them. Gained ' + result.enemyDiceCount + ' Marks.</span>', "system", true); updateStatus();
+    }
+    if (hasTrait("Devoted")) {
+      const dr = rollD6(1)[0]; diceLog("Devoted prayer roll: " + dr);
+      if (dr === 6 && S.shadows.length < S.maxShadows) { addPermanentShadow("Restored Shadow"); print('<span class="system">Devoted: your prayer is answered â€” a shadow is replenished!</span>', "system", true); updateStatus(); }
+    }
+    onWin();
+  }
+  showChoices([{ label: "âš” Roll for combat", fn: doRound }]);
+}
+
+function tryPerish(onLose) {
+  if (hasTrait("Coward")) {
+    const flee = rollD6(1)[0];
+    diceLog("Coward: rolled " + flee + " â€” need 1-2 to flee");
+    if (flee <= 2) { print('<span class="ok-text">You flee the battle and leave the location!</span>', "ok-text", true); onLose(true); return; }
+  }
+  print('<span class="danger-text">All shadows are gone. You fully perishâ€¦</span>', "danger-text", true);
+  perish(onLose);
+}
+
+function perish(onLose) {
+  S.items = []; S.specialItems = []; S.tempShadows = 0;
+  S.blackCat = false; S.eloquentFrog = false; S.exploredThisRest = [];
+  S.equipped = { weapon: null, mundane: null };
+  updateStatus(); updateInventory();
+  print("You wake up in the cave again, naked in the darkness. Your traits, skills and permanent shadows remainâ€¦");
+  setTimeout(() => { if (onLose) onLose(false); else goCamp(); }, 100);
+}
+
+function actionRoll(actionDice) { return contest(totalDice(), actionDice, "action", true).win; }
+// ==================== PROLOGUE ====================
+function startGame() {
+  S = freshState();
+  document.getElementById("title-screen").classList.add("hidden");
+  document.getElementById("game-ui").classList.add("visible");
+  clearStory(); updateStatus();
+  prologueCave();
+}
+
+function prologueCave() {
+  S.phase = "prologue";
+  print("You wake up surrounded by darkness. You are as naked as on the day you were born, but it's fine â€” there is no light and no one to see but you. A serene place, a cave with no stimulation of the senses.");
+  print("There was a reason why you are here, but the memory is nowhere to be found.");
+  print("Perhaps to rest undisturbed? To be forgotten? Or to give in to the embrace of nothingness?");
+  print("No. There is a will to live inside you, and with that little spark a fire is lit outside the cave. Grotesque shadows of the outside are thrown on the wall.");
+  print("<b>Should you stay or should you go?</b>");
+  showChoices([
+    { label: "Stay", fn: () => {
+      print("You decided to stay in the comfort of the cave, the light slowly fading and you embracing the sweet darkness of non-existence. The world continues without youâ€¦");
+      showEnding("THE END", "You chose oblivion. The darkness takes you gently. Perhaps you will awaken again someday.");
+    }},
+    { label: "Go", fn: () => {
+      gainTrait("Courageous");
+      print("You steel your resolve to face the nightmares of the outside world.<br>Gain trait: <b>Courageous</b>.", "system");
+      updateStatus();
+      prologueFire();
+    }}
+  ]);
+}
+
+function prologueFire() {
+  print("You muster your courage to step outside the cave. Yet there are no nightmares, no grotesque entities. Only a small campfire on a clearing. Behind the clearing lies a forest made of thorns, with a dark path to its depth.");
+  print("Glancing into the fire, its light burning an afterimage into your vision. You look away to realize another person standing behind you â€” your twin.");
+  print('<span class="dialogue">"Easy there, I mean no harm. Wouldn\'t want to harm myself would I?"</span>', "dialogue");
+  print('<span class="dialogue">"You and I are one. What I wonder is why do you even bother getting up. Wasn\'t the slumber good enough?"</span>', "dialogue");
+  print('<span class="dialogue">"We do seem rather empty, don\'t we? How about an agreement? I will join you, but you will accept to take a slumber here and then?"</span>', "dialogue");
+  print('Your heart suddenly starts racing. Words form inside your head: <b>"Do you accept?"</b>');
+  showChoices([
+    { label: "Yes", fn: () => {
+      print('<span class="dialogue">"I am you, you are me, we are one, whole to be."</span>', "dialogue");
+      print("In front of your eyes your twin melts into a shadow and attaches itself to your feet.");
+      print('<span class="dialogue">"Summon me when you need me, I shall act as your second and perish in your place."</span>', "dialogue");
+      addPermanentShadow("Shadow of Sloth");
+      gainSkill("Sloth");
+      print("Congratulations â€” you gained a <b>Shadow</b>. You roll an additional die per shadow in combat/action. If harm would befall you, a shadow takes the fall. This shadow grants skill <b>Sloth</b> (at the Fire of Will, restore all lost shadows â€” but the region resets).", "system");
+      updateStatus(); updateInventory();
+      prologueBarbedMan();
+    }},
+    { label: "No", fn: () => {
+      print("Everything comes to a standstill. Only now do you become aware of the noise â€” the cracking of the fire behind you.");
+      print('<span class="dialogue">"Very well, it\'s your choice. Take my card, you can change your mind later â€” just consent and look into the fire."</span>', "dialogue");
+      S.contractCard = true;
+      print("You gained a <b>Contract Card</b> â€” use it at the Fire of Will to accept the shadow of Sloth.", "system");
+      updateStatus(); updateInventory();
+      prologueBarbedMan();
+    }}
+  ]);
+}
+
+function prologueBarbedMan() {
+  print("After this strange situation you walk down the path in the forest of thorns. You hear a plight for help â€” and find a larger clearing under a full moon. A wooden house, pleas from within, and a strangely armored man hacking at the door with an ax.");
+  print("The man notices you. Up close: no armor â€” barbed wire enclosing his body tightly. He turns with the ax â€” you learn what it means to be afraid.");
+  gainTrait("Coward");
+  print("Gained trait: <b>Coward</b>.", "system");
+  updateStatus();
+  print('<span class="danger-text">No choice now â€” you are to fight for your life!</span>');
+  combat("Barbed Man", 2, () => {
+    print("The barbed man used up his stamina with reckless slashes while you kept your distance. After a struggle he stops moving. Grass entangles the limp body and drags it underground, leaving no trace.");
+    print("The clearing becomes eerie quiet. You decide to explore the house.");
+    prologueHouse();
+  }, (fled) => {
+    if (fled) {
+      const fleeRoll = rollD6(1)[0];
+      diceLog("Flee roll: " + fleeRoll);
+      if (fleeRoll <= 2) print("You manage to flee! But the ground itself interferes â€” the barbed man is entangled by grass and dragged under. He is no more.");
+    }
+    print("The clearing becomes eerie quiet. You decide to explore the house.");
+    prologueHouse();
+  });
+}
+
+function prologueHouse() {
+  print("The door to the house is locked, but considerably damaged. You try to force it.");
+  if (actionRoll(1)) print('<span class="ok-text">The doors needed only a little force to budge open. (Success!)</span>');
+  else print("The doors don't seem to budge â€” but as you attempt to force them, they suddenly open on their own. (Failure, yet open.)");
+  print("Behind the doors stands a man holding a spear â€” more distressed than aggressive.");
+  print('<span class="dialogue">"Is the creature gone? I presume I have you to thank for that. But it will be back, it always is."</span>', "dialogue");
+  print("He is past his prime, scars showing many ordeals.");
+  print('<span class="dialogue">"My name is Aeneas, I am a merchant forced to be a warrior. The man you saw is my nightmare. Listen â€” would you have a camp I could join? I can\'t keep a fire going; fire seems to be the only thing that keeps the nightmares at bay. I will keep an eye on your stuff."</span>', "dialogue");
+  print("You lead Aeneas to the Fire of Will.");
+  S.hasAeneas = true; S.aeneasAlive = true;
+  print("You now have Aeneas at the camp. You may converse with him every time you rest.", "system");
+  updateStatus();
+  goCamp();
+}
+
+// ==================== CAMP / FIRE OF WILL ====================
+function goCamp() {
+  S.phase = "camp";
+  S.exploredThisRest = [];
+  clearStory();
+  print("<b>â€” The Fire of Will â€”</b>");
+  print("You return to the campfire. The thorn forest beckons." + (S.hasAeneas && S.aeneasAlive ? " Aeneas watches the flames." : ""));
+  const opts = [
+    { label: "Explore the Thorn Forest", fn: exploreForest },
+    { label: "Rest at the fire of will", fn: restAtFire },
+    { label: "Assign trait & equip", fn: equipMenu },
+  ];
+  if (S.hasAeneas && S.aeneasAlive) opts.push({ label: "Talk to Aeneas", fn: talkAeneas });
+  if (hasSkill("Sloth") && S.shadows.length < S.maxShadows) {
+    opts.push({ label: "Sloth: restore lost shadows", fn: () => {
+      while (S.shadows.length < S.maxShadows) S.shadows.push({ name: "Restored Shadow", trait: null, item: null });
+      print('<span class="system">Sloth restores all your lost shadows. But the region resets â€” locations restart as if you never visited.</span>', "system");
+      S.exploredThisRest = [];
+      updateStatus(); updateInventory(); goCamp();
+    }});
+  }
+  if (S.contractCard) opts.push({ label: "Use Contract Card to accept shadow", fn: () => {
+    S.contractCard = false;
+    addPermanentShadow("Shadow of Sloth");
+    gainSkill("Sloth");
+    print("You sign the contract. The card burns. Gained the Shadow of Sloth and skill Sloth!", "system");
+    updateStatus(); updateInventory(); goCamp();
+  }});
+  if (hasSpecialItem("Silver Wine") && hasSpecialItem("Mineral Water") && hasItem("Red Wine") && hasSpecialItem("Vile Wine")) {
+    opts.push({ label: "Mix Thorn Repellent (4 ingredients)", fn: () => {
+      removeItem("Silver Wine"); removeItem("Mineral Water"); removeItem("Red Wine"); removeItem("Vile Wine");
+      gainSpecial("Thorn Repellent");
+      print('<span class="system">Divine mercury + sulfuric water + iron-rich brew + fermented sinner. You obtain <b>Thorn Repellent</b>!</span>', "system");
+      updateInventory(); goCamp();
+    }});
+  }
+  showChoices(opts);
+}
+
+function restAtFire() {
+  print("You rest at the fire of will. You wake from a dream â€” every location restarts. Traits/skills/items kept.");
+  S.exploredThisRest = []; S.tempShadows = 0; S.blackCat = false; S.eloquentFrog = false; S.currentLocation = null;
+  if (hasSkill("Sloth")) {
+    let restored = 0;
+    while (S.shadows.length < S.maxShadows) { S.shadows.push({ name: "Restored Shadow", trait: null, item: null }); restored++; }
+    if (restored > 0) print('<span class="system">Sloth replenishes all your permanent shadows.</span>', "system");
+  }
+  updateStatus(); updateInventory(); goCamp();
+}
+
+function equipMenu() {
+  const opts = [];
+  opts.push({ label: "â€” Assign trait to yourself â€”", small: true, fn: () => {} });
+  S.traits.forEach(t => {
+    opts.push({ label: (S.assignedTrait === t ? "[x] " : "") + t, small: true, fn: () => { S.assignedTrait = t; print('<span class="system">Trait assigned: <b>' + t + '</b>.</span>', "system"); updateStatus(); equipMenu(); } });
+  });
+  if (S.assignedTrait) opts.push({ label: "Unequip trait", small: true, fn: () => { S.assignedTrait = null; updateStatus(); equipMenu(); } });
+  if (S.shadows.length > 0) {
+    S.shadows.forEach((sh, i) => {
+      opts.push({ label: "â€” Shadow " + (i+1) + " (" + sh.name + ") â€”", small: true, fn: () => {} });
+      S.traits.forEach(t => {
+        opts.push({ label: (sh.trait === t ? "[x] " : "") + t, small: true, fn: () => { sh.trait = t; print('<span class="system">' + t + ' assigned to ' + sh.name + '.</span>', "system"); updateStatus(); equipMenu(); } });
+      });
+    });
+  }
+  opts.push({ label: "â€” Equip weapon â€”", small: true, fn: () => {} });
+  if (S.equipped.weapon) opts.push({ label: "[x] " + S.equipped.weapon + " (unequip)", small: true, fn: () => { S.items.push(S.equipped.weapon); S.equipped.weapon = null; updateStatus(); updateInventory(); equipMenu(); } });
+  S.items.filter(i => WEAPONS.indexOf(i) >= 0).forEach(w => opts.push({ label: w, small: true, fn: () => { removeItem(w); S.equipped.weapon = w; print('<span class="system">Equipped weapon: <b>' + w + '</b>.</span>', "system"); updateStatus(); updateInventory(); equipMenu(); } }));
+  opts.push({ label: "â€” Equip mundane item â€”", small: true, fn: () => {} });
+  if (S.equipped.mundane) opts.push({ label: "[x] " + S.equipped.mundane + " (unequip)", small: true, fn: () => { S.items.push(S.equipped.mundane); S.equipped.mundane = null; updateStatus(); updateInventory(); equipMenu(); } });
+  S.items.filter(i => MUNDANE_POOL.indexOf(i) >= 0).forEach(m => opts.push({ label: m, small: true, fn: () => { removeItem(m); S.equipped.mundane = m; print('<span class="system">Equipped: <b>' + m + '</b>.</span>', "system"); updateStatus(); updateInventory(); equipMenu(); } }));
+  opts.push({ label: "â† Back to camp", fn: goCamp });
+  showChoices(opts);
+}
+
+function talkAeneas() {
+  const lines = [
+    '"Oh, you startled me. Thought it was the barbed man while I dozed off. It lurks around the camp, but never comes near the fire."',
+    '"Strange that the fire never ceases to burn, but I am grateful. Keeps all sorts of dangers away."',
+    '"I grew up in these parts. It was a regular forest then, not these thorny things. The house belonged to my old folks â€” devoted religious people."',
+    '"These lands used to be a kingdom. Makes you wonder what happened to the royal family. Beautiful daughter they had, sheltered due to some curse."',
+    '"If you must explore, some advice that saved my life: running away is also an option."',
+    '"Ever noticed how the sun never comes up anymore? It\'s the great war. I heard there are places untouched where the sun shines all the time."',
+  ];
+  print('<span class="dialogue">' + lines[Math.floor(Math.random() * lines.length)] + '</span>', "dialogue");
+  const opts = [];
+  if (S.marks > 0) opts.push({ label: "Trade 1 Mark for a random item", fn: () => {
+    S.marks--;
+    const item = ALL_ITEM_POOL[Math.floor(Math.random() * ALL_ITEM_POOL.length)];
+    gainItem(item);
+    print('<span class="system">Aeneas trades you: <b>' + item + '</b>.</span>', "system");
+    updateStatus(); updateInventory(); goCamp();
+  }});
+  if (S.items.length > 0) opts.push({ label: "Trade 1 item for 1 Mark", fn: () => {
+    const it = S.items[0]; removeItem(it); S.marks++;
+    print('<span class="system">Traded ' + it + ' for 1 <b>Mark</b>.</span>', "system");
+    updateStatus(); updateInventory(); goCamp();
+  }});
+  opts.push({ label: "Return to camp", fn: goCamp });
+  showChoices(opts);
+}
+// ==================== FOREST ====================
+const LOCATIONS = [
+  "Small Cemetery", "Murder Farm", "Solitary Well", "Plagued Village",
+  "Abandoned Cart", "Moonlit Meadow", "Crumbling Workshop", "Vineyard of Thorns",
+  "Desecrated Church", "Overgrown Castle", "Sulfuric Cave", "Cabin in the Forest"
+];
+
+function exploreForest() {
+  const encounterRoll = rollD6(1)[0];
+  diceLog("Exploration roll: " + encounterRoll);
+  if (encounterRoll === 1) {
+    if (hasItem("Barbed Doll")) {
+      removeItem("Barbed Doll");
+      print('<span class="system">The Barbed Doll shatters â€” the Barbed Man does not appear.</span>', "system");
+      updateStatus(); updateInventory();
+      pickLocation(); return;
+    }
+    print('<span class="danger-text">Everything goes still, unnaturally quiet. The Barbed Man appears, walking towards you with a rusty ax!</span>');
+    const opts = [];
+    if (hasItem("Pebble")) opts.push({ label: "Use Pebble to flee", fn: () => { removeItem("Pebble"); print("You throw the pebble as a distraction and slip away."); updateStatus(); updateInventory(); pickLocation(); }});
+    opts.push({ label: "Flee (roll 1-2)", fn: () => {
+      const f = rollD6(1)[0]; diceLog("Flee roll: " + f);
+      if (f <= 2) { print('<span class="ok-text">You flee successfully!</span>'); pickLocation(); }
+      else { print('<span class="danger-text">You fail to flee! Combat is forced.</span>'); barbedFight(); }
+    }});
+    if (hasTrait("Ignorant")) opts.push({ label: "Ignore the fight and leave [Ignorant]", fn: () => { print('<span class="system">Ignorant: you simply walk past and leave.</span>', "system"); pickLocation(); }});
+    opts.push({ label: "Fight!", fn: barbedFight });
+    showChoices(opts);
+    return;
+  }
+  pickLocation();
+}
+
+function barbedFight() {
+  combat("Barbed Man", 2, () => {
+    gainTrait("Compassionate");
+    print('<span class="system">You overcame the barbed man. The grass drags his body under. A feeling of pity engulfs you. Gained trait: <b>Compassionate</b>.</span>', "system");
+    updateStatus(); updateInventory();
+    pickLocation();
+  }, () => pickLocation());
+}
+
+function pickLocation() {
+  const available = LOCATIONS.filter(l => S.exploredThisRest.indexOf(l) < 0);
+  if (available.length === 0) {
+    print("You've explored all you can for now. Rest at the fire of will to explore anew.");
+    showChoices([{ label: "Return to camp", fn: goCamp }]);
+    return;
+  }
+  const loc = available[Math.floor(Math.random() * available.length)];
+  S.exploredThisRest.push(loc);
+  S.currentLocation = loc;
+  visitLocation(loc);
+}
+
+function visitLocation(loc) {
+  clearStory(); updateStatus();
+  print("<b>â€” " + loc + " â€”</b>");
+  const handlers = {
+    "Small Cemetery": locCemetery, "Murder Farm": locFarm, "Solitary Well": locWell,
+    "Plagued Village": locVillage, "Abandoned Cart": locCart, "Moonlit Meadow": locMeadow,
+    "Crumbling Workshop": locWorkshop, "Vineyard of Thorns": locVineyard,
+    "Desecrated Church": locChurch, "Overgrown Castle": locCastle, "Sulfuric Cave": locCave,
+    "Cabin in the Forest": locCabin
+  };
+  if (handlers[loc]) handlers[loc]();
+  else { print("Nothing happens here."); leaveLocation(); }
+}
+
+function leaveLocation() {
+  showChoices([
+    { label: "Leave this place", fn: () => { print("You leave and return toward the fire's light."); goCamp(); } },
+    { label: "Explore another location", fn: exploreForest }
+  ]);
+}
+
+function locCemetery() {
+  print("A cemetery, few graves still standing, shrouded by thorny branches. Moonlight falls on a statue of a woman with a hole in her abdomen. Small skeletal remains are entangled at its base. The path behind you slowly disappears.");
+  const opts = [{ label: "Try to loosen the statue (action vs 1 die)", fn: () => {
+    const s = actionRoll(1);
+    if (s) { gainSpecial("Statue of Mother"); print('<span class="ok-text">Success! You gain the <b>Statue of Mother</b>.</span>'); }
+    else print('<span class="danger-text">Failure! The corpses animate and attack!</span>');
+    combat("Corpse Twins", 2, () => { print('<span class="ok-text">You defeat the corpse twins.</span>'); updateStatus(); leaveLocation(); }, () => leaveLocation());
+  }}];
+  if (hasTrait("Compassionate")) opts.push({ label: "Pray for the souls [Compassionate]", fn: () => { gainTrait("Devoted"); print('<span class="system">You pray for the small corpses. Gained trait: <b>Devoted</b>.</span>', "system"); updateStatus(); leaveLocation(); }});
+  if (hasTrait("Ignorant")) opts.push({ label: "Ignore, stumble on fortune [Ignorant]", fn: () => { S.marks++; print('<span class="system">In your ignorance you find a stash. Gained 1 <b>Mark</b>.</span>', "system"); updateStatus(); leaveLocation(); }});
+  if (hasTrait("Curious")) opts.push({ label: "Search the corpses [Curious]", fn: () => { const pool = WEAPONS.concat(["Tool","Egg","Thorn ring"]); const it = pool[Math.floor(Math.random()*pool.length)]; gainItem(it); print('<span class="system">You draw <b>' + it + '</b> from the item deck.</span>', "system"); updateInventory(); leaveLocation(); }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locFarm() {
+  print("A neglected farm house. A murder of crows on the closed barn. Rust inside, air filled with the smell of iron â€” blood. You hear squeals of hundreds of hogs at once.");
+  showChoices([
+    { label: "Open the barn door (action vs 2 dice)", fn: () => {
+      if (!actionRoll(2)) { print('<span class="danger-text">You flee hastily as the murder of crows grows hungry.</span>'); leaveLocation(); return; }
+      print('<span class="ok-text">Stench of decay! Cadavers and guts strung as decorations. The mass flinches and rises â€” the Hog Carcass Giant, squealing through a hundred mouths!</span>');
+      combat("Hog Carcass Giant", 3, () => { print('<span class="ok-text">Midst the carnage, crows feast. From the barn\'s shadow a black cat walks out, purring. It follows you.</span>'); S.blackCat = true; gainSpecial("Black Cat"); updateStatus(); updateInventory(); leaveLocation(); }, () => leaveLocation());
+    }},
+    { label: "Leave", fn: leaveLocation }
+  ]);
+}
+
+function locWell() {
+  print("A stone well. Thorny branches avoid it, but crawling insects slither inside and out. Pungent smell of feces and blight. You look inside â€” only darkness.");
+  const opts = [];
+  if (hasTrait("Courageous")) opts.push({ label: "Leap into the dark [Courageous]", fn: () => {
+    print("You leap in, submerging in insects!");
+    if (actionRoll(3)) { S.marks += 3; print('<span class="ok-text">Success! Bugs fill your every orifice, but you are hurled out â€” 3 Marks richer.</span>'); }
+    else { print('<span class="danger-text">You drown as insects fill your lungs. You perish.</span>'); perish(() => leaveLocation()); return; }
+    updateStatus(); leaveLocation();
+  }});
+  if (S.marks > 0) opts.push({ label: "Throw a Mark in for luck", fn: () => { S.marks--; const it = MUNDANE_POOL[Math.floor(Math.random()*MUNDANE_POOL.length)]; gainItem(it); print('<span class="system">Insects bring out <b>' + it + '</b>.</span>', "system"); updateStatus(); updateInventory(); leaveLocation(); }});
+  if (S.items.length > 0) opts.push({ label: "Throw an item in (gain 1 Mark)", fn: () => { const it = S.items[0]; removeItem(it); S.marks++; print('<span class="system">You receive 1 <b>Mark</b>.</span>', "system"); if (S.marks >= 10 && !hasSkill("Greed")) { gainSkill("Greed"); print('<span class="system">Gained skill: <b>Greed</b>!</span>', "system"); } updateStatus(); updateInventory(); leaveLocation(); }});
+  if (hasSpecialItem("Thorn Repellent")) opts.push({ label: "Pour Thorn Repellent into the well", fn: () => {
+    removeItem("Thorn Repellent");
+    addPermanentShadow("Science Shadow"); gainSkill("Gluttony");
+    print('<span class="system">The repellent sinks into the waters. Gained permanent shadow and skill <b>Gluttony</b>! But the well churns â€” an Insect-made Centipede emerges!</span>', "system");
+    updateStatus(); updateInventory();
+    combat("Insect-made Centipede", 27, () => {
+      showEnding("ONE FOR SCIENCE",
+        "The giant centipede falls apart like marbles; the insects vanish into the flora. Thorny vines wiggle violently, then wither and rot away â€” just like your purpose, rotted from memory. You may have poisoned the land with a sweet nectar of death. You walk the poisoned wasteland under the moon until you reach a cabin with a Fire of Will. A whisper: \"Perhaps, we can rest here.\" Snow falls quietly.<br><br><b>The end of Chapter 1.</b> You receive a trait <b>Enlightened</b> for your next chapter.");
+    }, () => leaveLocation());
+  }});
+  if (hasSpecialItem("Tears of the Son") && hasClue()) opts.push({ label: "Pour Tears of the Son [Clue req.]", fn: () => { removeItem("Tears of the Son"); S.clues.push("Clue: the well holds divine secrets â€” insects pour out with a parchment."); print('<span class="system">Lose Tears of the Son, gain a <b>Clue</b>.</span>', "system"); updateInventory(); leaveLocation(); }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locVillage() {
+  print("A settlement â€” only whispers, painful wheezing, wet coughs. Bodies of malnourished people litter the streets.");
+  const roll = rollD6(1)[0]; diceLog("Village roll: " + roll);
+  if (roll <= 4) {
+    print('People grab your ankles: "Help us!"');
+    if (hasTrait("Compassionate") && S.marks > 0) {
+      showChoices([
+        { label: "Lose 1 Mark to continue [Compassionate]", fn: () => { S.marks--; print('<span class="system">You give a Mark. They let you pass.</span>', "system"); updateStatus(); villageGarden(); } },
+        { label: "Shake them off (action vs 1 die)", fn: villageHoard }
+      ]);
+    } else villageHoard();
+  } else {
+    print('A beak-like masked preacher: "You do not belong here."');
+    if (hasTrait("Devoted")) { gainSpecial("Eye of the Father"); S.flags.eyeObtained = true; print('<span class="dialogue">"Father sees all."</span> You gain the <b>Eye of the Father</b>!', "dialogue"); updateInventory(); leaveLocation(); }
+    else combat("Beak-like Masked Preacher", 2, () => { S.clues.push("Clue: the beaked preacher serves a dark purpose."); print('<span class="system">Victory! You draw a <b>clue</b>.</span>', "system"); updateInventory(); leaveLocation(); }, () => leaveLocation());
+  }
+}
+
+function villageHoard() {
+  if (actionRoll(1)) { print('<span class="ok-text">You flee the crowd and continue on.</span>'); villageGarden(); }
+  else {
+    print('<span class="danger-text">The crowd becomes aggressive! Pale Hoard â€” 2 dice, +1 each round!</span>');
+    let round = 0;
+    function hoardRound() {
+      round++;
+      const result = contest(totalDice(), 2 + round, "Pale Hoard", false);
+      if (result.win) { print('<span class="ok-text">You fend them off! (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "ok-text", true); villageGarden(); }
+      else {
+        if (S.shadows.length > 0 || S.tempShadows > 0) {
+          if (S.tempShadows > 0) S.tempShadows--; else S.shadows.pop();
+          print('<span class="danger-text">A shadow is lost! (' + result.playerTotal + ' vs ' + result.enemyTotal + ')</span>', "danger-text", true);
+          updateStatus();
+          if (S.shadows.length > 0 || S.tempShadows > 0) showChoices([{ label: "Fight on!", fn: hoardRound }]);
+          else tryPerish(() => leaveLocation());
+        } else tryPerish(() => leaveLocation());
+      }
+    }
+    showChoices([{ label: "Fight!", fn: hoardRound }]);
+  }
+}
+
+function villageGarden() {
+  print("You find a pumpkin garden infested with bloated maggots, guarded by a scarecrow. Its shadow tears itself off and attaches to your feet!");
+  if (actionRoll(2)) { S.tempShadows++; print('<span class="ok-text">You tamed the shadow! +1 temporary shadow until rest.</span>'); }
+  else { print('<span class="danger-text">The shadow flees back â€” the Lonely Scarecrow attacks!</span>'); combat("Lonely Scarecrow", 2, () => { print('<span class="ok-text">You defeat the scarecrow.</span>'); updateStatus(); leaveLocation(); }, () => leaveLocation()); return; }
+  updateStatus(); leaveLocation();
+}
+
+function locCart() {
+  print("An unexpected sight in the maze: a road, eroded by thick thorny roots. An abandoned cart, stuck as a testament. A chest too heavy to carry away.");
+  showChoices([
+    { label: "Search the chest (roll d6)", fn: () => {
+      const r = rollD6(1)[0]; diceLog("Chest roll: " + r);
+      if (r <= 2) { print("As you touch it, the chest opens and its insides lurch at you â€” slimy tentacles!"); combat("Chest Innards", 2, () => { gainTrait("Curious"); print('<span class="system">Won! Gained trait: <b>Curious</b>.</span>', "system"); updateStatus(); leaveLocation(); }, () => leaveLocation()); }
+      else if (r <= 5) { print("The chest is empty â€” looted already."); if (hasTrait("Curious")) { S.marks += 2; print('<span class="system">Your curiosity bears fruit: hidden compartment, 2 <b>Marks</b>.</span>', "system"); updateStatus(); } leaveLocation(); }
+      else { print('"You brigand! Keep your dirty paws off my stuff!" The thorny branches rustle. Time to leave.'); if (hasSpecialItem("Black Cat")) { print("Your cat found a frog, eloquently objecting to its treatment. Gained <b>Eloquent Frog</b>!"); S.eloquentFrog = true; gainSpecial("Eloquent Frog"); updateInventory(); } leaveLocation(); }
+    }},
+    { label: "Leave", fn: leaveLocation }
+  ]);
+}
+
+function locMeadow() {
+  print("A meadow untouched by the taint. Silver flowers mirror the never-waning full moon. A single silver tree. A rotten corpse tied to it with barbed wire.");
+  const opts = [];
+  if (hasTrait("Compassionate")) opts.push({ label: "Free the corpse [Compassionate]", fn: () => {
+    print("The moon turns rust-red and the meadow follows. The Barbed Man steps out, spear and shield in hand!");
+    const enemyRolls = rollD6(3);
+    const ones = enemyRolls.filter(r => r === 1).length;
+    const myDice = Math.max(1, totalDice() - ones);
+    diceLog("Enemy [" + fmtRolls(enemyRolls) + "] â€” " + ones + " ones â†’ you roll " + myDice + " dice");
+    const pRolls = rollD6(myDice);
+    const pTotal = sum(pRolls), eTotal = sum(enemyRolls);
+    diceLog("You [" + fmtRolls(pRolls) + "] vs enemy [" + fmtRolls(enemyRolls) + "]");
+    if (pTotal > eTotal) {
+      S.clues.push("Clue: the moonlit meadow hides dark secrets.");
+      print('<span class="system">Victory! You draw a <b>clue</b>. Upon return to the Fire of Will, Aeneas is found dead â€” silver wire around his neck.</span>', "system");
+      S.aeneasAlive = false; S.hasAeneas = false;
+      gainSpecial("Silver Barbed Wire"); gainTrait("Ruthless");
+      S.blackCat = false; removeItem("Black Cat");
+      print('<span class="system">Gained <b>Silver Barbed Wire</b> and trait <b>Ruthless</b>. Black Cat can no longer be obtained.</span>', "system");
+      updateStatus(); updateInventory(); leaveLocation();
+    } else {
+      if (S.shadows.length > 0) { S.shadows.pop(); print('<span class="danger-text">A shadow perishes! You flee. (' + pTotal + ' vs ' + eTotal + ')</span>'); updateStatus(); }
+      else tryPerish(() => leaveLocation());
+    }
+  }});
+  opts.push({ label: "Examine the tree", fn: () => {
+    if (hasSpecialItem("Silver Fruit")) { print("You already have the fruit. You leave."); leaveLocation(); return; }
+    gainSpecial("Silver Fruit"); print('<span class="system">You find a single bulbous <b>Silver Fruit</b>.</span>', "system"); updateInventory(); leaveLocation();
+  }});
+  if (hasTrait("Devoted") && hasSpecialItem("Tears of the Son") && hasClue()) opts.push({ label: "Pour tears on the corpse [Devoted + Clue req.]", fn: () => {
+    removeItem("Tears of the Son");
+    print("The corpse turns to dust. The Barbed Man no longer appears. Upon return to the Fire of Will, Aeneas grants you his shadow.");
+    addPermanentShadow("Aeneas's Shadow"); gainSkill("Pride");
+    print('<span class="system">Gained permanent shadow and skill: <b>Pride</b>!</span>', "system");
+    updateStatus(); updateInventory(); leaveLocation();
+  }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locWorkshop() {
+  print('A crumbling house overgrown with vegetation, clearly a craftsman\'s workshop. A body dangles from thorny vines like a marionette. "There is nothing to be found here, but death."');
+  const opts = [{ label: "Pry the body from its plant prison", fn: () => {
+    print('"You shouldn\'t mess with the nature of things." The body moves for an attack!');
+    combat("Puppet Craftsman", 1, () => { print("You won â€” but the fight repeats until you flee."); showChoices([
+      { label: "Flee (roll 1-2)", fn: () => { const f = rollD6(1)[0]; diceLog("Flee: " + f); if (f <= 2) { print('<span class="ok-text">You escape!</span>'); leaveLocation(); } else { print('<span class="danger-text">Can\'t flee!</span>'); combat("Puppet Craftsman", 1, () => leaveLocation(), () => leaveLocation()); } }},
+      { label: "Fight again", fn: () => combat("Puppet Craftsman", 1, () => leaveLocation(), () => leaveLocation()) }
+    ]); }, () => leaveLocation());
+  }}];
+  if (hasTrait("Curious")) opts.push({ label: "Ask about smithing [Curious]", fn: () => {
+    print('<span class="dialogue">"The dead do not create. Yet I will share my memories for a way to forget."</span>', "dialogue");
+    const wine = S.items.find(i => i.toLowerCase().indexOf("wine") >= 0);
+    if (wine) { removeItem(wine); const w = WEAPONS[Math.floor(Math.random()*WEAPONS.length)]; gainItem(w); print('<span class="system">Traded ' + wine + ' for <b>' + w + '</b>!</span>', "system"); }
+    else print("You have no wine to trade.");
+    updateInventory(); leaveLocation();
+  }});
+  if (hasTrait("Ruthless")) opts.push({ label: "Sneak and cut all vines [Ruthless]", fn: () => { gainSpecial("Ichor"); print("One stroke cuts all vines. Acidic liquid pours out, dissolving body and ground. Gained <b>Ichor</b>!", "system"); updateInventory(); leaveLocation(); }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locVineyard() {
+  print('A vineyard of thorny vines mocking what this place was. A well-kept winery. A pale mustachioed man: "Another failure! Thorns make for a poor ingredient."');
+  const opts = [];
+  if (hasSpecialItem("Silver Fruit")) opts.push({ label: "Give Silver Fruit to the winemaker", fn: () => { removeItem("Silver Fruit"); S.flags.silverWinePending = true; print('"My esteemed customer! Not red, but it will do." Next visit: silver wine.'); leaveLocation(); }});
+  if (S.flags.silverWinePending) opts.push({ label: "Collect Silver Wine", fn: () => { S.flags.silverWinePending = false; gainSpecial("Silver Wine"); print('<span class="system">Received <b>Silver Wine</b>!</span>', "system"); updateInventory(); leaveLocation(); }});
+  if (hasTrait("Ruthless") && hasSpecialItem("Eloquent Frog")) opts.push({ label: "Give the eloquent frog [Ruthless + Frog]", fn: () => { removeItem("Eloquent Frog"); S.eloquentFrog = false; S.flags.vileWinePending = true; print('"Not mature enough, but it will do." Next visit: vile wine.'); leaveLocation(); }});
+  if (S.flags.vileWinePending) opts.push({ label: "Collect Vile Wine", fn: () => { S.flags.vileWinePending = false; gainSpecial("Vile Wine"); print('<span class="system">Received <b>Vile Wine</b>!</span>', "system"); updateInventory(); leaveLocation(); }});
+  if (S.marks >= 2) opts.push({ label: "Exchange 2 Marks for 1 Red Wine", fn: () => { S.marks -= 2; gainItem("Red Wine"); print('<span class="system">The winemaker shouts: "Wait! I have some in reserve." Gained <b>Red Wine</b>.</span>', "system"); updateStatus(); updateInventory(); leaveLocation(); }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locChurch() {
+  print("A small church, clear to worshipers that gods are to be feared. Three pedestals â€” only the Father's statue remains, a one-eyed god. His long shadow watches you with two holes for eyes.");
+  const opts = [];
+  if (hasTrait("Devoted")) opts.push({ label: "Pray and pay tribute [Devoted]", fn: () => {
+    if (S.items.length > 0) { const s = S.items[0]; removeItem(s); if (S.shadows.length < S.maxShadows) addPermanentShadow("Restored Shadow"); print("You sacrifice " + s + "; a lost shadow is restored without resting."); }
+    else print("You have nothing to sacrifice, but your prayer is heard.");
+    updateStatus(); updateInventory(); leaveLocation();
+  }});
+  if (hasSpecialItem("Eye of the Father")) opts.push({ label: "Insert Eye of the Father", fn: () => { removeItem("Eye of the Father"); S.flags.slottedEye = true; addPermanentShadow("Divine Shadow"); gainSkill("Wrath"); print("The Father's stern gaze judges you; his shadow shortens to your feet. Gained permanent shadow and skill <b>Wrath</b>!", "system"); updateStatus(); updateInventory(); leaveLocation(); }});
+  if (hasSpecialItem("Statue of Mother")) opts.push({ label: "Place Statue of Mother", fn: () => { removeItem("Statue of Mother"); S.flags.placedStatue = true; addPermanentShadow("Maternal Shadow"); gainSkill("Envy"); print("The statue is placed. Gained permanent shadow and skill <b>Envy</b>! All lost shadows regenerated.", "system"); updateStatus(); updateInventory(); leaveLocation(); }});
+  if (hasSpecialItem("Child") && hasTrait("Devoted") && hasClue()) opts.push({ label: "Bring the Child for ultimate sacrifice [Devoted + Clue req.]", fn: () => {
+    if (S.flags.placedStatue && S.flags.slottedEye) {
+      removeItem("Child"); addPermanentShadow("Sacrificial Shadow"); gainSkill("Envy");
+      showEnding("DIVINE INTERVENTION",
+        'The child turns to silver dust. A bright light envelops you â€” the touch of the divine. Both divine parents smile. You are purified and blessed; all your sins and shadows are gone. You walk the wasteland under the never-waning moon until you reach a cabin with a Fire of Will. A shadow you once lost appears: "We missed you." Snow falls quietly.<br><br><b>The end of Chapter 1.</b> You receive a trait <b>Blessed</b> for your next chapter.');
+    } else { print("The child must stand next to both parents. Place the Statue of Mother and the Eye of the Father here first."); leaveLocation(); }
+  }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locCastle() {
+  print("Castle ruins, crumbling walls intertwined with pulsating thorny veins. A throne room: a crowned corpse. A casket with a bride in white, her bloated belly pulsing, vines connected like a heart.");
+  const opts = [];
+  if (hasTrait("Courageous")) opts.push({ label: "Take the crown [Courageous]", fn: () => {
+    print("The king is dead â€” no need for a crown. The skeletal hand grabs yours. The ruler rises; bones form the Restless Entourage!");
+    combat("Restless Entourage", 2, () => {
+      combat("Restless Entourage", 2, () => {
+        combat("Briar King", 4, () => { gainSpecial("Crown of Thorns"); print('<span class="system">Victory! Gained the <b>Crown of Thorns</b>!</span>', "system"); updateInventory(); leaveLocation(); }, () => leaveLocation());
+      }, () => leaveLocation());
+    }, () => leaveLocation());
+  }});
+  if (hasSpecialItem("Crown of Thorns") && hasSpecialItem("Thorn Repellent") && hasClue()) opts.push({ label: "Combine crown with repellent and wear it [Clue req.]", fn: () => {
+    showEnding("RULE OF THORNS",
+      'You put the crown on your head. You feel the land\'s rebellion and joy for its new ruler â€” and above all, the pain. The thorns whisper: "My liege, command us, end us, have mercy." You order the pain to cease. The thorns take all life with purpose and wither away. You sit on the throne of a dead kingdom, all life gone but yours. You walk the lands leaving new sprouts until you reach a cabin with a Fire of Will. A shadow whispers: "Long live the king." Snow falls quietly.<br><br><b>The end of Chapter 1.</b> You receive a trait <b>Sovereign</b> for your next chapter.');
+  }});
+  if (hasSpecialItem("Ichor")) opts.push({ label: "Use Ichor on the bride corpse", fn: () => {
+    removeItem("Ichor");
+    print("Her abdomen bursts open, revealing a Child! The Umbilical Vines attack!");
+    combat("Umbilical Vines", 5, () => { gainSpecial("Child"); S.flags.hasChild = true; print('<span class="system">Victory! Gained <b>Child</b> â€” born of a dead mother.</span>', "system"); updateInventory(); leaveLocation(); }, () => leaveLocation());
+  }});
+  if (hasSpecialItem("Child")) opts.push({ label: "Use the Child on the bride corpse", fn: () => {
+    removeItem("Child");
+    print('The corpse awakens, embraces the child: "Claim the crown with the alchemist\'s concoction and rule the thorns." Both turn to dust.');
+    addPermanentShadow("Royal Shadow"); gainSkill("Lust");
+    print('<span class="system">Gained permanent shadow and skill: <b>Lust</b>!</span>', "system");
+    updateStatus(); updateInventory(); leaveLocation();
+  }});
+  opts.push({ label: "Tamper with the bride corpse", fn: () => {
+    print("The whole room comes alive with thorny tendrils!");
+    if (actionRoll(3)) { print('<span class="ok-text">You escape with your life!</span>'); leaveLocation(); }
+    else { print('<span class="danger-text">Combat â€” the Hall of Thorns!</span>'); combat("Hall of Thorns", 5, () => { print('<span class="ok-text">You survive.</span>'); leaveLocation(); }, () => leaveLocation()); }
+  }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locCave() {
+  print("Smell of sulfur leads you to a cave. Trickling water inside. A thicket grows over the entrance â€” you need a blade to cut through.");
+  const opts = [];
+  if (hasItem("Ax") || S.equipped.weapon === "Ax" || hasItem("Sickle") || S.equipped.weapon === "Sickle") opts.push({ label: "Cut through the thicket (action vs 1 die)", fn: () => {
+    if (!actionRoll(1)) { print('<span class="danger-text">As much as you hack, it grows thicker. Soon to be engulfed, you flee.</span>'); leaveLocation(); return; }
+    print("You enter, sulfur strong in the air. Menacing howls from within.");
+    if (hasSpecialItem("Black Cat")) { print("Your black cat hisses and disappears into the forest."); S.blackCat = false; removeItem("Black Cat"); }
+    if (hasTrait("Courageous")) {
+      print("You delve to a moonlit chamber. A bubbling spring smelling of rotten eggs. Six pairs of red eyes. Cerberus leaps through!");
+      if (totalDice() < 3) { print('<span class="danger-text">You need at least 3 dice. You retreat.</span>'); leaveLocation(); return; }
+      const pRolls = rollD6(totalDice()).sort((a,b)=>b-a);
+      const eRolls = rollD6(3).sort((a,b)=>b-a);
+      let wins = 0;
+      const eCopy = eRolls.slice();
+      for (let i = 0; i < pRolls.length; i++) { const idx = eCopy.findIndex(e => pRolls[i] > e); if (idx >= 0) { wins++; eCopy.splice(idx, 1); } }
+      diceLog("You [" + fmtRolls(pRolls) + "] vs Cerberus [" + fmtRolls(eRolls) + "] â€” beat " + wins + "/3 enemy dice");
+      if (wins >= 3) { gainSpecial("Mineral Water"); print('<span class="system">Victory! Gained <b>Mineral Water</b> from the sulfurous spring.</span>', "system"); updateInventory(); leaveLocation(); }
+      else {
+        if (S.shadows.length > 0 || S.tempShadows > 0) { if (S.tempShadows > 0) S.tempShadows--; else S.shadows.pop(); print('<span class="danger-text">A shadow is torn apart by Cerberus!</span>'); updateStatus(); leaveLocation(); }
+        else tryPerish(() => leaveLocation());
+      }
+    } else { print("Without courage, you dare not proceed deeper."); leaveLocation(); }
+  }});
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+function locCabin() {
+  print('Thorny plants keep their distance from a picturesque cabin with a small garden. An old lady in a dark cloak: "I do not have many visitors. Nor do I appreciate trespassers." Nine shadows wiggle behind her like tails.');
+  const opts = [];
+  if (hasTrait("Courageous") && hasTrait("Ruthless")) opts.push({ label: "Attack the old lady!", fn: () => {
+    print("Combat vs the Nine Tailed Witch â€” 9 dice! Win 9 times; each win lowers her dice by 1!");
+    let wins = 0, hagDice = 9;
+    function hagRound() {
+      const r = contest(totalDice(), hagDice, "Nine Tailed Witch", false);
+      if (r.win) { wins++; hagDice = Math.max(1, hagDice - 1); print('<span class="ok-text">Hit ' + wins + '/9! Hag now rolls ' + hagDice + ' dice. (' + r.playerTotal + ' vs ' + r.enemyTotal + ')</span>', "ok-text", true);
+        if (wins >= 9) { gainSpecial("Cat Talisman"); S.flags.hagSlain = true; print('<span class="system">You slew the witch! Gained <b>Cat Talisman</b>!</span>', "system"); updateInventory(); leaveLocation(); }
+        else showChoices([{ label: "Strike again!", fn: hagRound }]);
+      } else {
+        if (S.shadows.length > 0) { S.shadows.pop(); print('<span class="danger-text">A shadow perishes! (' + r.playerTotal + ' vs ' + r.enemyTotal + ')</span>', "danger-text", true); updateStatus(); if (S.shadows.length > 0) showChoices([{ label: "Continue fighting", fn: hagRound }]); else perish(() => leaveLocation()); }
+        else perish(() => leaveLocation());
+      }
+    }
+    const buyOpts = [{ label: "Begin combat!", fn: hagRound }];
+    if (S.marks >= 5) buyOpts.push({ label: "Pay 5 Marks to buy one of her tails", fn: () => { S.marks -= 5; hagDice = Math.max(1, hagDice - 1); wins++; print('<span class="system">You buy a tail for 5 Marks! Hit ' + wins + '/9, hag rolls ' + hagDice + ' dice.</span>', "system"); updateStatus(); if (wins >= 9) { gainSpecial("Cat Talisman"); S.flags.hagSlain = true; print('<span class="system">The witch is defeated! Gained <b>Cat Talisman</b>!</span>', "system"); updateInventory(); leaveLocation(); } else locCabin(); } });
+    showChoices(buyOpts);
+  }});
+  if (hasSpecialItem("Black Cat") && S.marks >= 20) opts.push({ label: "Give black cat + 20 Marks for her shadow", fn: () => { S.marks -= 20; S.blackCat = false; removeItem("Black Cat"); addPermanentShadow("Cat Shadow"); print("A third hand grabs the marks; a sickle eviscerates the cat â€” a shadow seeps into you! Gained permanent <b>Cat Shadow</b>!", "system"); updateStatus(); leaveLocation(); }});
+  if (hasSpecialItem("Eloquent Frog") && S.marks >= 5) opts.push({ label: "Trade frog for 5 Marks â†’ Clue", fn: () => { S.marks -= 5; removeItem("Eloquent Frog"); S.clues.push("Clue: the crone's curse and the princess."); print('<span class="system">"Love gives birth to nothing but thorns." Gained a <b>clue</b> (once).</span>', "system"); updateInventory(); leaveLocation(); }});
+  if (hasSpecialItem("Silver Barbed Wire")) print('<span class="dialogue">"The fool is dead then. He looked more tasty as a child."</span>', "dialogue");
+  const allSins = ["Sloth","Pride","Wrath","Gluttony","Greed","Lust","Envy"].every(s => hasSkill(s));
+  if ((S.flags.hagSlain || (hasSpecialItem("Silver Barbed Wire") && allSins)) && hasClue()) opts.push({ label: "Slay the hag (Sinner's Rise) [Clue req.]", fn: () => showEnding("SINNER'S RISE", 'Witch is dead. Thorny plants suddenly sprout with flowers. Overgrowth subsides, new pathways open. You smell spring, hear birds chirp, the rot is gone. You walk the lands rid of the curse until you reach a cabin with a Fire of Will. A shadow whispers: "Repent for you have sinned." Snow falls quietly.<br><br><b>The end of Chapter 1.</b> You receive a trait <b>Sinful</b> for your next chapter.') });
+  opts.push({ label: "Leave", fn: leaveLocation });
+  showChoices(opts);
+}
+
+window.startGame = startGame;
+</script>
+</body>
+</html>
