@@ -6,9 +6,20 @@ The three factions, their commanders and units, the setting, and the artwork are
 
 ## Play
 
-Open `iron-meridian/index.html` in a modern browser. No build, package install, account, or network connection is required.
+On a desktop, open `iron-meridian/index.html` or the self-contained `iron-meridian/standalone.html` in a modern browser.
 
-To serve it locally from the repository root:
+### Android phone — no additional software
+
+1. Open [`standalone.html`](standalone.html) in the game’s GitHub branch.
+2. Tap **Download raw file**, or long-press that control and choose **Download link**. Save it to Downloads.
+3. Open the phone’s **Files** app, go to **Downloads**, and tap `standalone.html`.
+4. Choose the browser already installed on the phone, such as Chrome. If the file opens as text, use **Open with** and select the browser explicitly.
+
+The HTML, CSS, graphics, and game code are all inside this one file. It works offline after download and needs no Termux, local server, account, hosting, or additional app.
+
+### Optional local web server
+
+From the repository root:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -66,11 +77,14 @@ Casualties persist after battle. Surviving units return to the campaign army or 
 ## Project structure
 
 - `index.html` — start screen, campaign interface, battle screen, and dialogs.
-- `styles.css` — responsive command-table presentation and original SVG-style visual treatment.
+- `styles.css` — responsive command-table presentation, touch controls, and original 2D SVG-style graphics.
 - `core.js` — shared campaign, hotseat, AI, movement, economy, and battle rules. It works in browsers and Node.js.
 - `app.js` — rendering, input, AI turn orchestration, and pass-device flow.
+- `build-standalone.js` — reproducibly inlines the styles and scripts into the offline phone edition.
+- `standalone.html` — generated single-file game for downloading and opening directly on a phone.
 - `core.test.js` — campaign, economy, hotseat, AI, and tactical-rules tests.
-- `app.test.js` — UI startup, HTML references, hotseat handover, faction setup, battle rendering, and restart tests using a lightweight DOM harness.
+- `app.test.js` — UI startup, HTML references, hotseat handover, faction setup, battle rendering, restart, and standalone-launch tests using a lightweight DOM harness.
+- `standalone.test.js` — standalone freshness, offline dependency, script compilation, and phone-layout tests.
 
 ## Verify
 
@@ -79,6 +93,8 @@ From the repository root:
 ```bash
 node --check iron-meridian/core.js
 node --check iron-meridian/app.js
+node --check iron-meridian/build-standalone.js
+node iron-meridian/build-standalone.js --check
 node --test iron-meridian/*.test.js
 ```
 

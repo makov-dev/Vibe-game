@@ -10,7 +10,8 @@ It supports both solo play against an AI and two-player hotseat on one device.
 
 - [Game guide and rules](iron-meridian/README.md)
 - Open [`iron-meridian/index.html`](iron-meridian/index.html) in a modern browser.
-- No dependencies or build step are required.
+- [Download the offline phone edition](iron-meridian/standalone.html) and open it with the phone’s existing browser—no additional software.
+- No dependencies or build step are required to play.
 
 Run its verification suite from the repository root:
 

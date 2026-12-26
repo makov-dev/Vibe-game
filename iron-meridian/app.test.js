@@ -9,6 +9,7 @@ const C = require("./core.js");
 
 const directory = __dirname;
 const html = fs.readFileSync(path.join(directory, "index.html"), "utf8");
+const standaloneHtml = fs.readFileSync(path.join(directory, "standalone.html"), "utf8");
 const appSource = fs.readFileSync(path.join(directory, "app.js"), "utf8");
 
 class FakeClassList {
@@ -72,11 +73,12 @@ class FakeElement {
   }
 }
 
-function loadApp() {
+function loadApp(options = {}) {
+  const sourceHtml = options.standalone ? standaloneHtml : html;
   const elements = {};
   const tagPattern = /<[^>]*id="([^"]+)"[^>]*>/g;
   let match;
-  while ((match = tagPattern.exec(html))) {
+  while ((match = tagPattern.exec(sourceHtml))) {
     const tag = match[0];
     const id = match[1];
     const classMatch = tag.match(/class="([^"]*)"/);
@@ -100,10 +102,17 @@ function loadApp() {
       documentListeners[type].push(handler);
     }
   };
-  const window = { IronCore: C, confirm: () => true };
-  const context = vm.createContext({ window, document, console, setTimeout, clearTimeout, Promise });
-  new vm.Script(appSource, { filename: "app.js" }).runInContext(context);
-  return { elements, document, window };
+  const sandbox = { document, console, setTimeout, clearTimeout, Promise, confirm: () => true };
+  sandbox.window = options.standalone ? sandbox : { IronCore: C, confirm: sandbox.confirm };
+  const context = vm.createContext(sandbox);
+  if (options.standalone) {
+    const scripts = Array.from(sourceHtml.matchAll(/<script>([\s\S]*?)<\/script>/g));
+    assert.equal(scripts.length, 2);
+    scripts.forEach((script, index) => new vm.Script(script[1], { filename: "standalone-" + index + ".js" }).runInContext(context));
+  } else {
+    new vm.Script(appSource, { filename: "app.js" }).runInContext(context);
+  }
+  return { elements, document, window: context.window };
 }
 
 function mapClick(app, x, y) {
@@ -184,4 +193,12 @@ test("restarting during a battle invalidates the old session before a new campai
   mapClick(app, 2, 4);
   assert.equal(app.elements["battle-overlay"].classList.contains("hidden"), false);
   assert.equal((app.elements["battlefield"].innerHTML.match(/class="battle-cell/g) || []).length, 35);
+});
+
+test("standalone offline edition launches with its inline scripts", () => {
+  const app = loadApp({ standalone: true });
+  app.elements["start-button"].dispatch("click");
+  assert.equal(app.elements["game-screen"].classList.contains("hidden"), false);
+  assert.equal((app.elements["adventure-map"].innerHTML.match(/class="map-tile/g) || []).length, 96);
+  assert.match(app.elements["hero-panel"].innerHTML, /Concord Union/);
 });

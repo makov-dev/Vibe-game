@@ -837,6 +837,10 @@ button:disabled {
   font-size: 10px;
 }
 
+.touch-hint {
+  display: none;
+}
+
 .map-scroll {
   overflow-x: auto;
   padding: 5px;
@@ -2040,6 +2044,50 @@ button:disabled {
 
   .battle-actions button {
     width: 100%;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
+  .map-scroll,
+  .battlefield-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .touch-hint {
+    display: block;
+    padding: 0 0 9px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .adventure-map {
+    min-width: 600px;
+  }
+
+  .battlefield {
+    grid-template-columns: repeat(7, minmax(40px, 1fr));
+    grid-template-rows: repeat(5, minmax(46px, 1fr));
+    gap: 3px;
+    min-width: 300px;
+  }
+
+  .battle-cell {
+    min-height: 46px;
+  }
+
+  .battle-unit svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .battle-unit-count {
+    font-size: 10px;
   }
 
   .help-card,
