@@ -1,0 +1,3989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111714">
+  <title>Iron Meridian — Offline Phone Edition</title>
+  <style>
+:root {
+  --bg: #0d1210;
+  --bg-soft: #111914;
+  --panel: #17201b;
+  --panel-raised: #1d2821;
+  --panel-light: #263229;
+  --line: #354238;
+  --line-soft: rgba(194, 205, 181, 0.13);
+  --text: #e8e7dc;
+  --muted: #9ca798;
+  --faint: #6f7d70;
+  --accent: #d7b56d;
+  --accent-bright: #f0d28b;
+  --accent-dark: #6e5a32;
+  --player: #69a9d8;
+  --enemy: #d36b62;
+  --neutral: #b7b49f;
+  --success: #8fb996;
+  --danger: #d36b62;
+  --shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --display: "Arial Narrow", "Roboto Condensed", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(77, 102, 75, 0.18), transparent 38rem),
+    radial-gradient(circle at 90% 100%, rgba(130, 102, 52, 0.1), transparent 34rem),
+    var(--bg);
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.background-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.eyebrow {
+  display: block;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.primary-button,
+.secondary-button,
+.icon-button,
+.text-button,
+.mode-button,
+.faction-card,
+.order-button {
+  border: 0;
+  cursor: pointer;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.primary-button {
+  color: #17180f;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 5px 18px rgba(215, 181, 109, 0.12);
+}
+
+.primary-button span {
+  display: inline-block;
+  margin-left: 12px;
+  font-size: 16px;
+  line-height: 0;
+  transition: transform 120ms ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-bright);
+  transform: translateY(-1px);
+}
+
+.primary-button:hover:not(:disabled) span {
+  transform: translateX(3px);
+}
+
+.secondary-button {
+  color: var(--text);
+  background: transparent;
+  border-color: var(--line);
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: var(--panel-light);
+  border-color: var(--muted);
+}
+
+.primary-button.large,
+.secondary-button.large {
+  min-height: 50px;
+  padding: 14px 24px;
+}
+
+.icon-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  font-family: var(--mono);
+  font-weight: 800;
+}
+
+.icon-button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.text-button {
+  padding: 4px 0;
+  color: var(--accent);
+  background: none;
+  border-bottom: 1px solid var(--accent-dark);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.start-screen {
+  position: relative;
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 26px 0 30px;
+}
+
+.start-topline,
+.start-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+.start-topline {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.start-hero {
+  position: relative;
+  padding: 46px 0 34px 220px;
+  min-height: 310px;
+}
+
+.start-hero h1 {
+  margin: 8px 0 14px;
+  font-family: var(--display);
+  font-size: clamp(64px, 9vw, 112px);
+  font-stretch: condensed;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.73;
+  text-transform: uppercase;
+}
+
+.start-hero h1 span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
+  text-stroke: 1.5px var(--accent);
+  letter-spacing: 0.01em;
+}
+
+.start-deck {
+  max-width: 610px;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.start-emblem {
+  position: absolute;
+  top: 42px;
+  left: 20px;
+  width: 160px;
+  height: 190px;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.start-emblem svg,
+.pass-emblem svg,
+.end-emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
+.setup-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(23, 32, 27, 0.94);
+  box-shadow: var(--shadow);
+}
+
+.setup-section {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-label > span {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.section-label h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mode-button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 18px;
+  text-align: left;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.mode-button:hover,
+.mode-button.active {
+  color: var(--text);
+  border-color: var(--accent-dark);
+  background: #20291f;
+}
+
+.mode-button.active {
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.mode-icon {
+  width: 34px;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.mode-button strong,
+.mode-button small {
+  display: block;
+}
+
+.mode-button strong {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.mode-button small {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1fr 42px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.faction-column h3 {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.versus-mark {
+  padding-top: 76px;
+  color: var(--faint);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.faction-options {
+  display: grid;
+  gap: 8px;
+}
+
+.faction-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.faction-card:hover {
+  background: var(--panel-light);
+}
+
+.faction-card.selected {
+  color: var(--text);
+  border-color: var(--faction-color, var(--accent));
+  background: color-mix(in srgb, var(--faction-color, var(--accent)) 9%, var(--bg-soft));
+  box-shadow: inset 3px 0 var(--faction-color, var(--accent));
+}
+
+.faction-card:disabled {
+  opacity: 0.28;
+}
+
+.faction-emblem {
+  width: 42px;
+  height: 42px;
+  color: var(--faction-color, var(--accent));
+}
+
+.faction-emblem svg,
+.header-emblem svg,
+.commander-emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
+.faction-card strong,
+.faction-card small {
+  display: block;
+}
+
+.faction-card strong {
+  margin: 1px 0 4px;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.faction-card small {
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.faction-card .faction-bonus {
+  grid-column: 2;
+  color: var(--faction-color, var(--accent));
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.setup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 28px;
+  background: rgba(13, 18, 16, 0.45);
+}
+
+.setup-actions p {
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.start-footer {
+  padding-top: 20px;
+}
+
+.topbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  padding: 12px 26px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(13, 18, 16, 0.96);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 210px;
+}
+
+.header-emblem {
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+}
+
+.brand-block strong,
+.brand-block span {
+  display: block;
+}
+
+.brand-block strong {
+  font-family: var(--display);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.brand-block span {
+  margin-top: 3px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.resource-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 104px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: var(--panel);
+}
+
+.resource-item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.resource-item span,
+.resource-item strong {
+  display: block;
+}
+
+.resource-item span {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.resource-item strong {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.resource-owner {
+  padding: 0 5px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-screen {
+  position: relative;
+  width: min(1680px, 100%);
+  margin: 0 auto;
+  padding: 18px;
+}
+
+.command-grid {
+  display: grid;
+  grid-template-columns: 238px minmax(620px, 1fr) 286px;
+  gap: 14px;
+  align-items: start;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(23, 32, 27, 0.96);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+}
+
+.hero-panel,
+.context-panel {
+  overflow: hidden;
+}
+
+.commander-card {
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--faction-color) 12%, var(--panel)), var(--panel) 70%);
+}
+
+.commander-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.commander-emblem {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  color: var(--faction-color);
+}
+
+.commander-line h2,
+.commander-line p {
+  margin: 0;
+}
+
+.commander-line h2 {
+  font-family: var(--display);
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+
+.commander-line p {
+  margin-top: 4px;
+  color: var(--faction-color);
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.commander-name {
+  margin: 16px 0 3px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.commander-subtitle {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.movement-block {
+  margin-top: 16px;
+}
+
+.movement-label,
+.panel-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.movement-label strong {
+  color: var(--text);
+  font-size: 11px;
+}
+
+.movement-track,
+.hp-track {
+  overflow: hidden;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: #0c110e;
+}
+
+.movement-fill,
+.hp-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--faction-color, var(--accent));
+  transition: width 180ms ease;
+}
+
+.faction-bonus-box {
+  margin-top: 16px;
+  padding: 10px;
+  color: var(--muted);
+  border-left: 2px solid var(--faction-color);
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.faction-bonus-box strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--faction-color);
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.army-section,
+.context-section {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.army-section:last-child,
+.context-section:last-child {
+  border-bottom: 0;
+}
+
+.army-list,
+.recruit-list,
+.battle-stack-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.army-stack,
+.battle-stack {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 9px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: rgba(10, 15, 12, 0.28);
+}
+
+.unit-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--faction-color, var(--accent));
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel-light);
+}
+
+.unit-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.army-stack strong,
+.army-stack small,
+.battle-stack strong,
+.battle-stack small {
+  display: block;
+}
+
+.army-stack strong,
+.battle-stack strong {
+  font-size: 11px;
+}
+
+.army-stack small,
+.battle-stack small {
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.stack-count {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.stack-count small {
+  display: inline;
+  margin: 0 0 0 2px;
+  color: var(--faint);
+  font-size: 8px;
+}
+
+.empty-note {
+  margin: 10px 0 0;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.map-panel {
+  min-width: 0;
+  padding: 16px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel-heading h2 {
+  margin: 3px 0 0;
+  font-family: var(--display);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.turn-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  color: var(--faction-color, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--faction-color, var(--accent)) 45%, var(--line));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--faction-color, var(--accent)) 8%, var(--panel));
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.active-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.map-instruction {
+  min-height: 30px;
+  padding: 10px 0 8px;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.touch-hint {
+  display: none;
+}
+
+.map-scroll {
+  overflow-x: auto;
+  padding: 5px;
+  border: 1px solid #0a0f0c;
+  border-radius: 3px;
+  background: #0b100d;
+  scrollbar-color: var(--accent-dark) var(--bg);
+}
+
+.adventure-map {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(48px, 1fr));
+  gap: 3px;
+  min-width: 660px;
+}
+
+.map-tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.06;
+  min-height: 52px;
+  padding: 0;
+  color: #e9e6d5;
+  border: 1px solid rgba(15, 22, 16, 0.5);
+  border-radius: 2px;
+  cursor: default;
+  isolation: isolate;
+}
+
+.map-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.42;
+}
+
+.map-tile.terrain-plains {
+  background: #68755a;
+}
+
+.map-tile.terrain-plains::before {
+  background: repeating-linear-gradient(115deg, transparent 0 8px, rgba(235, 231, 190, 0.09) 9px, transparent 10px 17px);
+}
+
+.map-tile.terrain-forest {
+  background: #405a43;
+}
+
+.map-tile.terrain-forest::before {
+  background:
+    radial-gradient(circle at 25% 30%, #263e2d 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 65%, #2b4530 0 7px, transparent 8px),
+    radial-gradient(circle at 80% 15%, #2c4731 0 4px, transparent 5px);
+  background-size: 31px 29px, 37px 33px, 27px 31px;
+  opacity: 0.8;
+}
+
+.map-tile.terrain-hills {
+  background: #7b7057;
+}
+
+.map-tile.terrain-hills::before {
+  background:
+    radial-gradient(ellipse at 30% 80%, transparent 0 12px, rgba(49, 43, 31, 0.35) 13px 15px, transparent 16px),
+    radial-gradient(ellipse at 75% 35%, transparent 0 10px, rgba(49, 43, 31, 0.3) 11px 13px, transparent 14px);
+  background-size: 42px 32px, 38px 30px;
+}
+
+.map-tile.terrain-road {
+  background: #8b8266;
+}
+
+.map-tile.terrain-road::before {
+  background: linear-gradient(90deg, transparent 42%, rgba(222, 205, 158, 0.38) 43% 57%, transparent 58%);
+}
+
+.map-tile.terrain-water {
+  background: #365664;
+}
+
+.map-tile.terrain-water::before {
+  background: repeating-linear-gradient(0deg, transparent 0 7px, rgba(157, 201, 211, 0.18) 8px, transparent 9px 14px);
+  opacity: 0.7;
+}
+
+.map-tile.reachable {
+  cursor: pointer;
+  border-color: var(--accent-bright);
+  box-shadow: inset 0 0 0 2px rgba(240, 210, 139, 0.55), 0 0 12px rgba(215, 181, 109, 0.2);
+}
+
+.map-tile.reachable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(240, 210, 139, 0.1);
+}
+
+.map-tile.reachable:hover {
+  filter: brightness(1.18);
+  box-shadow: inset 0 0 0 2px var(--accent-bright), 0 0 16px rgba(215, 181, 109, 0.38);
+}
+
+.map-tile.selected {
+  outline: 2px solid #f4f0d8;
+  outline-offset: -3px;
+}
+
+.map-tile.encounter-tile {
+  border-color: var(--danger);
+}
+
+.tile-coordinates {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  z-index: 2;
+  color: rgba(255, 255, 255, 0.42);
+  font-family: var(--mono);
+  font-size: 7px;
+}
+
+.site-marker {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: #1a1d17;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 2px;
+  background: var(--neutral);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.site-marker svg {
+  width: 17px;
+  height: 17px;
+}
+
+.site-marker.owner-player {
+  color: #e9f5ff;
+  background: #37647f;
+}
+
+.site-marker.owner-enemy {
+  color: #fff0e8;
+  background: #7d3d38;
+}
+
+.site-marker.owner-neutral {
+  color: #252820;
+  background: #c5c0a7;
+}
+
+.site-guard-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #f4e4cf;
+  border-radius: 50%;
+  background: #9e3f38;
+}
+
+.hero-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  transform: translate(-50%, -50%);
+  color: white;
+  border: 2px solid #f4f0df;
+  border-radius: 50%;
+  background: var(--hero-color);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(0, 0, 0, 0.22);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.hero-marker::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #f4f0df;
+  border-radius: 50%;
+  background: var(--hero-color);
+}
+
+.hero-marker.enemy {
+  border-radius: 4px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.hero-marker.enemy span {
+  transform: rotate(-45deg);
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 11px 2px 13px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1px;
+}
+
+.legend-swatch.plains { background: #68755a; }
+.legend-swatch.forest { background: #405a43; }
+.legend-swatch.hills { background: #7b7057; }
+.legend-swatch.road { background: #8b8266; }
+.legend-swatch.water { background: #365664; }
+.legend-swatch.reachable { background: rgba(215, 181, 109, 0.25); border-color: var(--accent); }
+
+.log-heading {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0 7px;
+  color: var(--faint);
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.event-log {
+  display: grid;
+  gap: 5px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+
+.dispatch {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 8px;
+  padding: 5px 7px;
+  color: var(--muted);
+  border-left: 2px solid var(--line);
+  background: rgba(0, 0, 0, 0.12);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.dispatch-day {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.dispatch.capture,
+.dispatch.recruit,
+.dispatch.income {
+  border-left-color: var(--success);
+}
+
+.dispatch.battle {
+  border-left-color: var(--danger);
+}
+
+.dispatch.turn,
+.dispatch.victory {
+  border-left-color: var(--accent);
+  color: var(--text);
+}
+
+.context-empty {
+  padding: 26px 20px;
+  text-align: center;
+}
+
+.context-empty .context-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  color: var(--accent);
+  border: 1px solid var(--accent-dark);
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: 24px;
+}
+
+.context-empty h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.context-empty p {
+  margin: 0;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.context-title {
+  margin: 4px 0 5px;
+  font-family: var(--display);
+  font-size: 18px;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.context-subtitle {
+  margin: 0;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.site-owner-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.owner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--owner-color, var(--neutral));
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.stat-box {
+  padding: 9px;
+  border: 1px solid var(--line-soft);
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.stat-box span,
+.stat-box strong {
+  display: block;
+}
+
+.stat-box span {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.stat-box strong {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.income-line,
+.cost-line {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.income-line {
+  margin: 10px 0 0;
+}
+
+.guard-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.order-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  color: var(--accent-bright);
+  border: 1px solid var(--accent-dark);
+  border-radius: 2px;
+  background: rgba(215, 181, 109, 0.07);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.order-button:hover {
+  background: rgba(215, 181, 109, 0.15);
+}
+
+.recruit-item {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 9px;
+  padding: 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.13);
+}
+
+.recruit-info strong {
+  display: block;
+  font-size: 10px;
+}
+
+.recruit-info small {
+  display: block;
+  margin: 3px 0 6px;
+  color: var(--faint);
+  font-size: 8px;
+}
+
+.recruit-buy {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recruit-buy .cost-line {
+  font-size: 8px;
+}
+
+.small-button {
+  min-height: 28px;
+  padding: 6px 9px;
+  color: #17180f;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.small-button:hover:not(:disabled) {
+  background: var(--accent-bright);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(5, 8, 6, 0.88);
+  backdrop-filter: blur(7px);
+}
+
+.battle-shell {
+  width: min(1420px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.65);
+}
+
+.battle-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #111813;
+}
+
+.battle-header h2 {
+  margin: 3px 0 0;
+  font-family: var(--display);
+  font-size: 21px;
+  text-transform: uppercase;
+}
+
+.battle-round-block {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.battle-round-block strong {
+  color: var(--accent);
+  font-size: 26px;
+}
+
+.battle-phase {
+  justify-self: end;
+  padding: 8px 12px;
+  color: var(--phase-color, var(--accent));
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.battle-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(480px, 1fr) 210px;
+  gap: 14px;
+  padding: 16px;
+}
+
+.battle-side-panel {
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: rgba(8, 13, 10, 0.25);
+}
+
+.battle-side-panel.active-side {
+  border-color: var(--side-color);
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--side-color) 7%, transparent);
+}
+
+.battle-side-heading {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.battle-side-heading span,
+.battle-side-heading strong {
+  display: block;
+}
+
+.battle-side-heading span {
+  color: var(--side-color);
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.battle-side-heading strong {
+  margin-top: 5px;
+  font-family: var(--display);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.battle-stack {
+  grid-template-columns: 30px 1fr auto;
+  padding: 6px;
+}
+
+.battle-stack .unit-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.battle-stack.destroyed {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.battlefield-section {
+  min-width: 0;
+}
+
+.battle-message {
+  min-height: 34px;
+  padding: 7px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.battlefield-scroll {
+  overflow-x: auto;
+  padding: 7px;
+  border: 1px solid #080d0a;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(115, 125, 86, 0.2), transparent 60%),
+    #10170f;
+}
+
+.battlefield {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(58px, 1fr));
+  grid-template-rows: repeat(5, minmax(58px, 1fr));
+  gap: 4px;
+  min-width: 450px;
+}
+
+.battle-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: 3px;
+  border: 1px solid rgba(157, 166, 128, 0.16);
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent),
+    #3f4b37;
+}
+
+.battle-cell:nth-child(3n) {
+  background-color: #465139;
+}
+
+.battle-cell.obstacle {
+  background:
+    radial-gradient(circle, #1d251b 0 25%, #596047 27% 35%, #303a2b 38% 58%, #4a5340 60%);
+}
+
+.battle-cell.reachable {
+  cursor: pointer;
+  border-color: #79b9d4;
+  background-color: #35586a;
+  box-shadow: inset 0 0 12px rgba(105, 169, 216, 0.25);
+}
+
+.battle-cell.reachable:hover {
+  background-color: #477387;
+}
+
+.battle-cell.targetable {
+  cursor: crosshair;
+  border-color: #f08378;
+  box-shadow: inset 0 0 0 2px rgba(211, 107, 98, 0.55), 0 0 14px rgba(211, 107, 98, 0.25);
+}
+
+.battle-unit {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 90%;
+  height: 90%;
+  padding: 3px;
+  color: #fff;
+  border: 2px solid var(--unit-color);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--unit-color) 65%, #17201b);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.battle-unit.attacker {
+  clip-path: polygon(8% 0, 100% 0, 100% 92%, 92% 100%, 0 100%, 0 8%);
+}
+
+.battle-unit.defender {
+  clip-path: polygon(0 0, 92% 0, 100% 8%, 100% 100%, 8% 100%, 0 92%);
+}
+
+.battle-unit.selected {
+  outline: 2px solid #fff4c7;
+  outline-offset: 2px;
+  filter: brightness(1.2);
+}
+
+.battle-unit.acted {
+  filter: grayscale(0.75) brightness(0.65);
+}
+
+.battle-unit svg {
+  width: 34px;
+  height: 34px;
+}
+
+.battle-unit-count {
+  position: absolute;
+  right: 3px;
+  bottom: 5px;
+  left: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+
+.battle-unit .hp-track {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  left: 4px;
+  height: 3px;
+  margin: 0;
+}
+
+.battle-unit .hp-fill {
+  background: #b9d89c;
+}
+
+.battle-key {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 9px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.battle-key span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.key-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.key-dot.move { background: #79b9d4; }
+.key-dot.attack { background: #f08378; }
+.key-dot.crater { background: #1d251b; border: 1px solid #596047; }
+
+.battle-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: end;
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  background: #111813;
+}
+
+.battle-log {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 74px;
+  overflow-y: auto;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.battle-log div {
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.battle-log div:first-child {
+  color: var(--text);
+  border-left-color: var(--accent);
+}
+
+.battle-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pass-card,
+.end-card {
+  width: min(460px, 100%);
+  padding: 38px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.pass-emblem,
+.end-emblem {
+  width: 90px;
+  height: 90px;
+  margin: 22px auto;
+  color: var(--accent);
+}
+
+.pass-card h2,
+.end-card h2,
+.help-card h2 {
+  margin: 8px 0 12px;
+  font-family: var(--display);
+  font-size: 32px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.pass-card p,
+.end-card p {
+  margin: 0 0 24px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.help-card {
+  position: relative;
+  width: min(850px, 100%);
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.overlay-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 26px 0;
+}
+
+.help-grid section {
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.help-number {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--accent-dark);
+  font-family: var(--mono);
+  font-size: 18px;
+}
+
+.help-grid h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+.help-grid p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.hotseat-note {
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  color: var(--muted);
+  border-left: 2px solid var(--accent);
+  background: rgba(215, 181, 109, 0.06);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.hotseat-note strong {
+  color: var(--accent);
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.end-stat {
+  padding: 12px 6px;
+  border: 1px solid var(--line-soft);
+}
+
+.end-stat strong,
+.end-stat span {
+  display: block;
+}
+
+.end-stat strong {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 20px;
+}
+
+.end-stat span {
+  margin-top: 5px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100;
+  max-width: min(390px, calc(100% - 44px));
+  padding: 13px 17px;
+  color: var(--text);
+  border: 1px solid var(--accent-dark);
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+  background: #20291f;
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1250px) {
+  .command-grid {
+    grid-template-columns: 210px minmax(580px, 1fr);
+  }
+
+  .context-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .context-panel .context-section {
+    border-right: 1px solid var(--line-soft);
+    border-bottom: 0;
+  }
+
+  .resource-item {
+    min-width: 88px;
+    padding: 7px 9px;
+  }
+
+  .brand-block {
+    min-width: 180px;
+  }
+
+  .battle-layout {
+    grid-template-columns: 170px minmax(450px, 1fr) 170px;
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .resource-bar {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .command-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-panel,
+  .map-panel,
+  .context-panel {
+    width: 100%;
+  }
+
+  .hero-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .commander-card {
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .context-panel {
+    display: block;
+  }
+
+  .context-panel .context-section {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .battle-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .battle-side-panel {
+    order: 2;
+  }
+
+  .battlefield-section {
+    order: 1;
+  }
+
+  .battle-stack-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .battle-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .start-hero {
+    padding-left: 170px;
+  }
+
+  .start-emblem {
+    left: 0;
+    width: 130px;
+  }
+}
+
+@media (max-width: 640px) {
+  .start-screen {
+    width: min(100% - 24px, 1120px);
+    padding-top: 14px;
+  }
+
+  .start-topline span:last-child,
+  .start-footer > span {
+    display: none;
+  }
+
+  .start-hero {
+    min-height: 0;
+    padding: 34px 0 26px;
+    text-align: center;
+  }
+
+  .start-emblem {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 74px;
+    height: 84px;
+    margin: 0 auto 18px;
+  }
+
+  .start-hero h1 {
+    font-size: 64px;
+    line-height: 0.78;
+  }
+
+  .start-deck {
+    font-size: 13px;
+  }
+
+  .setup-section,
+  .setup-actions {
+    padding: 18px;
+  }
+
+  .mode-switch,
+  .setup-grid,
+  .help-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .versus-mark {
+    display: none;
+  }
+
+  .setup-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .setup-actions p {
+    text-align: center;
+  }
+
+  .game-screen {
+    padding: 8px;
+  }
+
+  .brand-block {
+    min-width: 0;
+  }
+
+  .brand-block span {
+    display: none;
+  }
+
+  .topbar-actions .secondary-button,
+  .topbar-actions .icon-button {
+    display: none;
+  }
+
+  .resource-bar {
+    justify-content: stretch;
+  }
+
+  .resource-item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .resource-owner {
+    display: none;
+  }
+
+  .hero-panel {
+    display: block;
+  }
+
+  .commander-card {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .map-panel {
+    padding: 10px;
+  }
+
+  .panel-heading h2 {
+    font-size: 16px;
+  }
+
+  .turn-badge {
+    font-size: 8px;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+
+  .battle-header {
+    grid-template-columns: 1fr auto;
+    padding: 12px;
+  }
+
+  .battle-phase {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    text-align: center;
+  }
+
+  .battle-layout {
+    padding: 8px;
+  }
+
+  .battle-stack-list {
+    grid-template-columns: 1fr;
+  }
+
+  .battle-actions {
+    flex-direction: column;
+  }
+
+  .battle-actions button {
+    width: 100%;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
+  .map-scroll,
+  .battlefield-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .touch-hint {
+    display: block;
+    padding: 0 0 9px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .adventure-map {
+    min-width: 600px;
+  }
+
+  .battlefield {
+    grid-template-columns: repeat(7, minmax(40px, 1fr));
+    grid-template-rows: repeat(5, minmax(46px, 1fr));
+    gap: 3px;
+    min-width: 300px;
+  }
+
+  .battle-cell {
+    min-height: 46px;
+  }
+
+  .battle-unit svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .battle-unit-count {
+    font-size: 10px;
+  }
+
+  .help-card,
+  .pass-card,
+  .end-card {
+    padding: 26px 20px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="background-grid" aria-hidden="true"></div>
+
+  <section id="start-screen" class="start-screen">
+    <div class="start-topline"><span>AN ORIGINAL BROWSER STRATEGY PROTOTYPE</span><span>1947 // THE MERIDIAN CONFLICT</span></div>
+    <div class="start-hero">
+      <div class="start-emblem" id="start-emblem" aria-hidden="true"></div>
+      <p class="eyebrow">A TURN-BASED CAMPAIGN FOR ONE OR TWO COMMANDERS</p>
+      <h1>IRON<br><span>MERIDIAN</span></h1>
+      <p class="start-deck">The old alliances shattered. A new resource changed the war. Draw your front line, build your army, and take the enemy command.</p>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-section">
+        <div class="section-label"><span>01</span><h2>Choose command mode</h2></div>
+        <div class="mode-switch" role="group" aria-label="Command mode">
+          <button id="mode-ai" class="mode-button active" type="button" data-mode="ai">
+            <span class="mode-icon" aria-hidden="true">◆</span>
+            <span><strong>Solo command</strong><small>You versus the AI</small></span>
+          </button>
+          <button id="mode-hotseat" class="mode-button" type="button" data-mode="hotseat">
+            <span class="mode-icon" aria-hidden="true">◆◆</span>
+            <span><strong>Hotseat</strong><small>Two players, one device</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-section faction-setup">
+        <div class="section-label"><span>02</span><h2>Choose factions</h2></div>
+        <div class="setup-grid">
+          <div class="faction-column">
+            <h3 id="player-faction-label">Your faction</h3>
+            <div id="player-faction-options" class="faction-options"></div>
+          </div>
+          <div class="versus-mark" aria-hidden="true">VS</div>
+          <div class="faction-column">
+            <h3 id="enemy-faction-label">AI opponent</h3>
+            <div id="enemy-faction-options" class="faction-options"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <p id="setup-summary">Field Logistics versus Relentless Offensive</p>
+        <button id="start-button" class="primary-button large" type="button">Begin operation <span>→</span></button>
+      </div>
+    </div>
+
+    <div class="start-footer">
+      <button id="how-to-start" class="text-button" type="button">How to play</button>
+      <span>Adventure map · Persistent armies · Tactical battles · Hotseat</span>
+    </div>
+  </section>
+
+  <header id="game-header" class="topbar hidden">
+    <div class="brand-block">
+      <div id="header-emblem" class="header-emblem" aria-hidden="true"></div>
+      <div><strong>IRON MERIDIAN</strong><span>OPERATION COMMAND</span></div>
+    </div>
+    <div id="resource-bar" class="resource-bar" aria-label="Resources"></div>
+    <div class="topbar-actions">
+      <button id="help-button" class="icon-button" type="button" aria-label="How to play" title="How to play">?</button>
+      <button id="restart-button" class="secondary-button" type="button">Restart</button>
+      <button id="end-turn-button" class="primary-button" type="button">End turn <span>→</span></button>
+    </div>
+  </header>
+
+  <main id="game-screen" class="game-screen hidden">
+    <div class="command-grid">
+      <aside id="hero-panel" class="panel hero-panel" aria-label="Active commander"></aside>
+
+      <section class="panel map-panel" aria-label="Adventure map">
+        <div class="panel-heading map-heading">
+          <div><span id="map-kicker" class="eyebrow">WESTERN THEATER</span><h2 id="map-title">Operation map</h2></div>
+          <div id="turn-badge" class="turn-badge"></div>
+        </div>
+        <div class="map-instruction" id="map-instruction">Select a highlighted tile to move your hero.</div>
+        <div class="touch-hint">Swipe to pan the map · Tap a destination, then Confirm move</div>
+        <div id="map-scroll" class="map-scroll">
+          <div id="adventure-map" class="adventure-map" role="grid" aria-label="Campaign adventure map"></div>
+        </div>
+        <div class="map-legend" aria-label="Map legend">
+          <span><i class="legend-swatch plains"></i>Plains</span>
+          <span><i class="legend-swatch forest"></i>Forest</span>
+          <span><i class="legend-swatch hills"></i>Hills</span>
+          <span><i class="legend-swatch road"></i>Road</span>
+          <span><i class="legend-swatch water"></i>River</span>
+          <span><i class="legend-swatch reachable"></i>Reachable</span>
+        </div>
+        <div class="log-heading"><span>FIELD DISPATCHES</span><span id="log-day">DAY 1</span></div>
+        <div id="event-log" class="event-log" aria-live="polite"></div>
+      </section>
+
+      <aside id="context-panel" class="panel context-panel" aria-label="Tile and army orders"></aside>
+    </div>
+  </main>
+
+  <div id="battle-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="battle-title">
+    <div class="battle-shell">
+      <header class="battle-header">
+        <div><span class="eyebrow">TACTICAL ENGAGEMENT</span><h2 id="battle-title">Battle</h2></div>
+        <div class="battle-round-block"><span>ROUND</span><strong id="battle-round">1</strong></div>
+        <div id="battle-phase" class="battle-phase"></div>
+      </header>
+      <div class="battle-layout">
+        <aside id="battle-attacker-panel" class="battle-side-panel"></aside>
+        <section class="battlefield-section">
+          <div id="battle-message" class="battle-message" aria-live="polite"></div>
+          <div id="battlefield-scroll" class="battlefield-scroll"><div id="battlefield" class="battlefield" role="grid" aria-label="Tactical battlefield"></div></div>
+          <div class="battle-key"><span><i class="key-dot move"></i>Move</span><span><i class="key-dot attack"></i>Attack</span><span><i class="key-dot crater"></i>Crater</span></div>
+        </section>
+        <aside id="battle-defender-panel" class="battle-side-panel"></aside>
+      </div>
+      <footer class="battle-footer">
+        <div id="battle-log" class="battle-log" aria-live="polite"></div>
+        <div class="battle-actions">
+          <button id="battle-wait" class="secondary-button" type="button">Hold position</button>
+          <button id="battle-end-phase" class="primary-button" type="button">End phase <span>→</span></button>
+          <button id="battle-continue" class="primary-button hidden" type="button">Return to campaign <span>→</span></button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="pass-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <div class="pass-card">
+      <span class="eyebrow">HOTSEAT COMMAND</span>
+      <div id="pass-emblem" class="pass-emblem" aria-hidden="true"></div>
+      <h2 id="pass-title">Pass the device</h2>
+      <p id="pass-text">The next commander is ready.</p>
+      <button id="pass-continue" class="primary-button large" type="button">I am ready <span>→</span></button>
+    </div>
+  </div>
+
+  <div id="help-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-card">
+      <button id="help-close" class="overlay-close" type="button" aria-label="Close instructions">×</button>
+      <span class="eyebrow">FIELD MANUAL</span>
+      <h2 id="help-title">How to command</h2>
+      <div class="help-grid">
+        <section><span class="help-number">01</span><h3>Move with purpose</h3><p>On the adventure map, select a highlighted tile. Roads and plains cost 1 movement; forests and hills cost 2. Rivers are impassable except at road bridges.</p></section>
+        <section><span class="help-number">02</span><h3>Build your economy</h3><p>Capture credit depots, steel works, refineries, and towns. Owned sites pay income at the start of your later turns. Move onto a friendly town to recruit.</p></section>
+        <section><span class="help-number">03</span><h3>Fight tactical battles</h3><p>Select a stack, move to a blue tile, then select a red target. Each stack acts once per round. Artillery fires at range; surviving stacks counterattack.</p></section>
+        <section><span class="help-number">04</span><h3>Win the campaign</h3><p>Destroy the opposing field hero or capture their original command town. Casualties persist after battle, so preserve experienced stacks.</p></section>
+      </div>
+      <div class="hotseat-note"><strong>Hotseat:</strong> players alternate map turns and battle phases. Use the pass-device screens before handing over control.</div>
+      <button id="help-done" class="primary-button" type="button">Understood</button>
+    </div>
+  </div>
+
+  <div id="end-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="end-card">
+      <span class="eyebrow">OPERATION CONCLUDED</span>
+      <div id="end-emblem" class="end-emblem" aria-hidden="true"></div>
+      <h2 id="end-title">Victory</h2>
+      <p id="end-text"></p>
+      <div id="end-stats" class="end-stats"></div>
+      <button id="end-restart" class="primary-button large" type="button">New operation <span>→</span></button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.IronCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const FACTIONS = {
+    concord: {
+      id: "concord",
+      name: "Concord Union",
+      short: "Concord",
+      color: "#69a9d8",
+      dark: "#244d68",
+      motto: "Hold the line. Open the road.",
+      description: "Balanced combined-arms forces with exceptional strategic mobility.",
+      bonus: "Field Logistics: +1 movement each turn.",
+      heroNames: ["Cmdr. Eva Shaw", "Gen. Marcus Hale"],
+      units: ["concordRifles", "chargerTank", "longbowGun", "pathfinders"]
+    },
+    vanguard: {
+      id: "vanguard",
+      name: "Vanguard Directorate",
+      short: "Vanguard",
+      color: "#d36b62",
+      dark: "#682f2d",
+      motto: "Break their line. Hold the breach.",
+      description: "Hard-hitting infantry and armor built for relentless offensives.",
+      bonus: "Relentless Offensive: +15% damage dealt in battle.",
+      heroNames: ["Director Anya Voss", "Marshal Darian Krell"],
+      units: ["vanguardRifles", "vanguardTank", "salvoBattery", "vanguardScouts"]
+    },
+    dominion: {
+      id: "dominion",
+      name: "Iron Dominion",
+      short: "Dominion",
+      color: "#c5a55a",
+      dark: "#5c4c25",
+      motto: "Steel endures.",
+      description: "Durable professionals and advanced weapons built to hold ground.",
+      bonus: "Armored Doctrine: takes 15% less damage in battle.",
+      heroNames: ["Warden Lena Kade", "Marshal Dain Rokar"],
+      units: ["dominionSentinels", "bastionTank", "aegisBattery", "dominionOutriders"]
+    }
+  };
+
+  const UNITS = {
+    concordRifles: { name: "Concord Rifle Squad", role: "Line infantry", hp: 10, attack: 5, defense: 5, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 100, steel: 0, fuel: 0 }, icon: "infantry" },
+    chargerTank: { name: "Concord Charger Tank", role: "Medium armor", hp: 30, attack: 8, defense: 8, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 240, steel: 3, fuel: 1 }, icon: "tank" },
+    longbowGun: { name: "Longbow Field Gun", role: "Artillery", hp: 12, attack: 7, defense: 3, damage: 6, range: 3, movement: 2, packSize: 2, cost: { credits: 200, steel: 2, fuel: 1 }, icon: "artillery" },
+    pathfinders: { name: "Pathfinder Team", role: "Reconnaissance", hp: 8, attack: 6, defense: 3, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
+    vanguardRifles: { name: "Vanguard Rifle Squad", role: "Line infantry", hp: 10, attack: 5, defense: 5, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 100, steel: 0, fuel: 0 }, icon: "infantry" },
+    vanguardTank: { name: "Vanguard Medium Tank", role: "Medium armor", hp: 30, attack: 9, defense: 7, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 240, steel: 3, fuel: 1 }, icon: "tank" },
+    salvoBattery: { name: "Salvo Rocket Battery", role: "Rocket artillery", hp: 12, attack: 8, defense: 3, damage: 5, range: 4, movement: 2, packSize: 2, cost: { credits: 220, steel: 2, fuel: 1 }, icon: "artillery" },
+    vanguardScouts: { name: "Vanguard Recon Patrol", role: "Reconnaissance", hp: 8, attack: 6, defense: 3, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
+    dominionSentinels: { name: "Dominion Sentinel Squad", role: "Line infantry", hp: 12, attack: 5, defense: 6, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 110, steel: 0, fuel: 0 }, icon: "infantry" },
+    bastionTank: { name: "Bastion Heavy Tank", role: "Heavy armor", hp: 34, attack: 8, defense: 9, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 250, steel: 3, fuel: 1 }, icon: "tank" },
+    aegisBattery: { name: "Aegis Gun Battery", role: "Dual-purpose gun", hp: 14, attack: 7, defense: 5, damage: 5, range: 2, movement: 2, packSize: 2, cost: { credits: 210, steel: 2, fuel: 1 }, icon: "artillery" },
+    dominionOutriders: { name: "Dominion Outrider Team", role: "Reconnaissance", hp: 9, attack: 6, defense: 4, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
+    militia: { name: "Militia", role: "Garrison infantry", hp: 10, attack: 4, defense: 4, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 0, steel: 0, fuel: 0 }, icon: "infantry" },
+    armoredCar: { name: "Armored Car", role: "Garrison armor", hp: 20, attack: 6, defense: 6, damage: 5, range: 1, movement: 4, packSize: 2, cost: { credits: 0, steel: 0, fuel: 0 }, icon: "tank" },
+    neutralGun: { name: "Field Artillery", role: "Garrison artillery", hp: 12, attack: 6, defense: 3, damage: 5, range: 3, movement: 2, packSize: 2, cost: { credits: 0, steel: 0, fuel: 0 }, icon: "artillery" }
+  };
+
+  const MAP_ROWS = [
+    "ppfphwwppfpp",
+    "pffppwwpppfp",
+    "pfpprrrrppfp",
+    "pphfpwwpfppp",
+    "fppphwwpppfp",
+    "ppfprrrrpfpp",
+    "pphppwwppppf",
+    "fppfpwwpfppp"
+  ];
+
+  const TERRAIN = {
+    p: { id: "plains", name: "Plains", cost: 1 },
+    f: { id: "forest", name: "Forest", cost: 2 },
+    h: { id: "hills", name: "Hills", cost: 2 },
+    r: { id: "road", name: "Road", cost: 1 },
+    w: { id: "water", name: "River", cost: Infinity }
+  };
+
+  const SITE_TYPES = {
+    town: { name: "Command town", income: { credits: 150, steel: 2, fuel: 1 }, icon: "town" },
+    credits: { name: "Credit depot", income: { credits: 100, steel: 0, fuel: 0 }, icon: "credits" },
+    steel: { name: "Steel works", income: { credits: 0, steel: 3, fuel: 0 }, icon: "steel" },
+    fuel: { name: "Fuel refinery", income: { credits: 0, steel: 0, fuel: 2 }, icon: "fuel" }
+  };
+
+  const STARTING_RESOURCES = { credits: 600, steel: 12, fuel: 8 };
+  const MAX_ARMY_STACKS = 5;
+  const BATTLE_COLS = 7;
+  const BATTLE_ROWS = 5;
+
+  function otherSide(side) {
+    return side === "player" ? "enemy" : "player";
+  }
+
+  function otherBattleSide(side) {
+    return side === "attacker" ? "defender" : "attacker";
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function hashString(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function copyResources(resources) {
+    return { credits: resources.credits, steel: resources.steel, fuel: resources.fuel };
+  }
+
+  function cloneArmy(army) {
+    return army.filter(stack => stack.count > 0).map(stack => ({ unit: stack.unit, count: stack.count }));
+  }
+
+  function armyCount(army) {
+    return (army || []).reduce((total, stack) => total + Math.max(0, stack.count), 0);
+  }
+
+  function armyPower(army) {
+    return (army || []).reduce((total, stack) => {
+      const unit = UNITS[stack.unit];
+      if (!unit) return total;
+      return total + stack.count * (unit.attack + unit.defense + unit.damage * 2 + unit.hp / 5);
+    }, 0);
+  }
+
+  function makeArmy(specs) {
+    const army = [];
+    specs.forEach(spec => {
+      const unitId = Array.isArray(spec) ? spec[0] : spec.unit;
+      const count = Array.isArray(spec) ? spec[1] : spec.count;
+      if (!UNITS[unitId] || count <= 0) throw new Error("Invalid army stack: " + unitId);
+      const existing = army.find(stack => stack.unit === unitId);
+      if (existing) existing.count += count;
+      else army.push({ unit: unitId, count });
+    });
+    return army;
+  }
+
+  function startingArmy(factionId) {
+    const units = FACTIONS[factionId].units;
+    return makeArmy([[units[0], 10], [units[1], 3], [units[2], 2]]);
+  }
+
+  function garrisonArmy(factionId) {
+    const units = FACTIONS[factionId].units;
+    return makeArmy([[units[0], 6], [units[1], 2]]);
+  }
+
+  function createHero(side, factionId, x, y, nameIndex) {
+    const maxMovement = 8 + (factionId === "concord" ? 1 : 0);
+    return {
+      side,
+      faction: factionId,
+      name: FACTIONS[factionId].heroNames[nameIndex],
+      x,
+      y,
+      movement: maxMovement,
+      maxMovement,
+      alive: true,
+      army: startingArmy(factionId)
+    };
+  }
+
+  function createSite(id, type, name, x, y, owner, guard, extra) {
+    return Object.assign({
+      id,
+      type,
+      name,
+      x,
+      y,
+      owner,
+      originalOwner: owner,
+      guard: cloneArmy(guard || []),
+      hq: false
+    }, extra || {});
+  }
+
+  function createInitialState(playerFaction, enemyFaction, mode) {
+    if (!FACTIONS[playerFaction] || !FACTIONS[enemyFaction]) throw new Error("Unknown faction");
+    if (playerFaction === enemyFaction) throw new Error("Choose two different factions");
+    const gameMode = mode || "ai";
+    if (!["ai", "hotseat"].includes(gameMode)) throw new Error("Unknown game mode");
+    const tiles = [];
+    MAP_ROWS.forEach((row, y) => {
+      row.split("").forEach((terrain, x) => {
+        if (!TERRAIN[terrain]) throw new Error("Unknown terrain");
+        tiles.push({ x, y, terrain });
+      });
+    });
+    const sites = [
+      createSite("hq-player", "town", "Western Command", 1, 6, "player", garrisonArmy(playerFaction), { hq: true }),
+      createSite("hq-enemy", "town", "Eastern Command", 10, 1, "enemy", garrisonArmy(enemyFaction), { hq: true }),
+      createSite("town-crossing", "town", "Iron Crossing", 6, 5, "neutral", makeArmy([["militia", 6], ["armoredCar", 2]])),
+      createSite("town-west", "town", "Free Port", 3, 3, "neutral", makeArmy([["militia", 8]])),
+      createSite("town-east", "town", "Eastwatch", 8, 4, "neutral", makeArmy([["militia", 6], ["neutralGun", 2]])),
+      createSite("credits-west", "credits", "West Credit Depot", 2, 1, "neutral", makeArmy([["militia", 4]])),
+      createSite("steel-west", "steel", "Western Steel Works", 4, 6, "neutral", []),
+      createSite("fuel-west", "fuel", "Western Refinery", 2, 4, "neutral", makeArmy([["militia", 4]])),
+      createSite("credits-east", "credits", "East Credit Depot", 9, 2, "neutral", makeArmy([["militia", 4]])),
+      createSite("steel-east", "steel", "Eastern Steel Works", 8, 6, "neutral", []),
+      createSite("fuel-east", "fuel", "Eastern Refinery", 9, 4, "neutral", makeArmy([["armoredCar", 2]]))
+    ];
+    const state = {
+      version: 1,
+      mode: gameMode,
+      status: "playing",
+      winner: null,
+      day: 1,
+      turn: "player",
+      turns: { player: 1, enemy: 0 },
+      playerFaction,
+      enemyFaction,
+      resources: {
+        player: copyResources(STARTING_RESOURCES),
+        enemy: copyResources(STARTING_RESOURCES)
+      },
+      map: { width: 12, height: 8, tiles },
+      sites,
+      heroes: {
+        player: createHero("player", playerFaction, 1, 6, 0),
+        enemy: createHero("enemy", enemyFaction, 10, 1, 1)
+      },
+      stats: {
+        player: { battlesWon: 0, sitesCaptured: 0, unitsLost: 0 },
+        enemy: { battlesWon: 0, sitesCaptured: 0, unitsLost: 0 }
+      },
+      rngState: hashString(playerFaction + ":" + enemyFaction + ":" + gameMode),
+      log: []
+    };
+    addLog(state, "Operation Iron Meridian begins. Capture the enemy command or destroy their field hero.", "turn", "player");
+    return state;
+  }
+
+  function addLog(state, text, type, side) {
+    state.log.push({ day: state.day, text, type: type || "info", side: side || state.turn });
+    if (state.log.length > 100) state.log.splice(0, state.log.length - 100);
+  }
+
+  function getTile(state, x, y) {
+    if (x < 0 || y < 0 || x >= state.map.width || y >= state.map.height) return null;
+    return state.map.tiles[y * state.map.width + x];
+  }
+
+  function getSiteAt(state, x, y) {
+    return state.sites.find(site => site.x === x && site.y === y) || null;
+  }
+
+  function getSite(state, siteId) {
+    return state.sites.find(site => site.id === siteId) || null;
+  }
+
+  function getHeroAt(state, x, y, exceptSide) {
+    return ["player", "enemy"].map(side => state.heroes[side]).find(hero => {
+      return hero.alive && armyCount(hero.army) > 0 && hero.x === x && hero.y === y && hero.side !== exceptSide;
+    }) || null;
+  }
+
+  function getFactionForSide(state, side) {
+    if (side === "player") return FACTIONS[state.playerFaction];
+    if (side === "enemy") return FACTIONS[state.enemyFaction];
+    return null;
+  }
+
+  function getSideLabel(state, side) {
+    if (state.mode === "hotseat") return side === "player" ? "Player 1" : "Player 2";
+    return side === "player" ? "You" : "AI";
+  }
+
+  function terrainCost(terrain) {
+    return TERRAIN[terrain] ? TERRAIN[terrain].cost : Infinity;
+  }
+
+  function tileIndex(state, x, y) {
+    return y * state.map.width + x;
+  }
+
+  function isEndpoint(state, side, x, y) {
+    const hero = getHeroAt(state, x, y, side);
+    if (hero) return true;
+    const site = getSiteAt(state, x, y);
+    return Boolean(site && site.owner !== side);
+  }
+
+  function computeReachable(state, side) {
+    const hero = state.heroes[side];
+    const size = state.map.width * state.map.height;
+    const distances = new Array(size).fill(Infinity);
+    const paths = new Array(size).fill(null);
+    const queue = [];
+    const startIndex = tileIndex(state, hero.x, hero.y);
+    distances[startIndex] = 0;
+    paths[startIndex] = [{ x: hero.x, y: hero.y }];
+    queue.push({ x: hero.x, y: hero.y, cost: 0 });
+    const directions = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+    while (queue.length) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const current = queue.shift();
+      const currentIndex = tileIndex(state, current.x, current.y);
+      if (current.cost !== distances[currentIndex]) continue;
+      directions.forEach(direction => {
+        const x = current.x + direction[0];
+        const y = current.y + direction[1];
+        const tile = getTile(state, x, y);
+        if (!tile) return;
+        const stepCost = terrainCost(tile.terrain);
+        if (!Number.isFinite(stepCost)) return;
+        if (direction[0] !== 0 && direction[1] !== 0) {
+          const horizontal = getTile(state, current.x + direction[0], current.y);
+          const vertical = getTile(state, current.x, current.y + direction[1]);
+          if (!horizontal || !vertical || !Number.isFinite(terrainCost(horizontal.terrain)) || !Number.isFinite(terrainCost(vertical.terrain))) return;
+        }
+        const nextCost = current.cost + stepCost;
+        if (nextCost > hero.movement) return;
+        const index = tileIndex(state, x, y);
+        if (nextCost >= distances[index]) return;
+        distances[index] = nextCost;
+        paths[index] = paths[currentIndex].concat([{ x, y }]);
+        if (!isEndpoint(state, side, x, y)) queue.push({ x, y, cost: nextCost });
+      });
+    }
+    return { distances, paths };
+  }
+
+  function getReachableTiles(state, side) {
+    const hero = state.heroes[side];
+    if (!hero || !hero.alive || state.status !== "playing") return [];
+    const reachable = computeReachable(state, side);
+    const tiles = [];
+    for (let y = 0; y < state.map.height; y += 1) {
+      for (let x = 0; x < state.map.width; x += 1) {
+        const index = tileIndex(state, x, y);
+        if (reachable.distances[index] > 0 && Number.isFinite(reachable.distances[index])) {
+          tiles.push({ x, y, cost: reachable.distances[index], path: reachable.paths[index].slice(1) });
+        }
+      }
+    }
+    return tiles;
+  }
+
+  function findPath(state, side, targetX, targetY) {
+    const reachable = computeReachable(state, side);
+    const index = tileIndex(state, targetX, targetY);
+    if (!Number.isFinite(reachable.distances[index]) || reachable.distances[index] <= 0) return null;
+    return { cost: reachable.distances[index], path: reachable.paths[index].slice(1) };
+  }
+
+  function finishCampaign(state, winner) {
+    if (state.status !== "playing") return;
+    state.status = "finished";
+    state.winner = winner;
+    addLog(state, getSideLabel(state, winner) + " wins the campaign.", "victory", winner);
+  }
+
+  function checkCampaignEnd(state) {
+    if (state.status !== "playing") return;
+    if (!state.heroes.player.alive || armyCount(state.heroes.player.army) === 0) finishCampaign(state, "enemy");
+    else if (!state.heroes.enemy.alive || armyCount(state.heroes.enemy.army) === 0) finishCampaign(state, "player");
+  }
+
+  function captureSite(state, site, side) {
+    const previousOwner = site.owner;
+    if (previousOwner === side) return;
+    site.owner = side;
+    site.guard = [];
+    if (state.stats[side]) state.stats[side].sitesCaptured += 1;
+    addLog(state, getSideLabel(state, side) + " captured " + site.name + ".", "capture", side);
+    if (site.hq && site.originalOwner !== side && site.originalOwner !== "neutral") finishCampaign(state, side);
+  }
+
+  function moveHero(state, side, targetX, targetY) {
+    if (state.status !== "playing") return { ok: false, error: "The campaign is over." };
+    if (state.turn !== side) return { ok: false, error: "It is not this commander's turn." };
+    const hero = state.heroes[side];
+    if (!hero.alive) return { ok: false, error: "This hero has been defeated." };
+    const route = findPath(state, side, targetX, targetY);
+    if (!route) return { ok: false, error: "That tile is beyond this hero's remaining movement." };
+    const result = { ok: true, side, path: route.path, cost: 0, encounter: null, captured: [] };
+    for (const step of route.path) {
+      const tile = getTile(state, step.x, step.y);
+      const stepCost = terrainCost(tile.terrain);
+      if (hero.movement < stepCost) break;
+      hero.movement -= stepCost;
+      hero.x = step.x;
+      hero.y = step.y;
+      result.cost += stepCost;
+      const defender = getHeroAt(state, step.x, step.y, side);
+      if (defender) {
+        result.encounter = { attackerSide: side, targetType: "hero", targetId: defender.side, x: step.x, y: step.y };
+        break;
+      }
+      const site = getSiteAt(state, step.x, step.y);
+      if (site && site.owner !== side) {
+        if (armyCount(site.guard) > 0) {
+          result.encounter = { attackerSide: side, targetType: "site", targetId: site.id, x: step.x, y: step.y };
+        } else {
+          captureSite(state, site, side);
+          result.captured.push(site.id);
+        }
+        break;
+      }
+      if (state.status !== "playing") break;
+    }
+    return result;
+  }
+
+  function collectIncome(state, side) {
+    const total = { credits: 50, steel: 0, fuel: 0 };
+    state.sites.filter(site => site.owner === side).forEach(site => {
+      const income = SITE_TYPES[site.type].income;
+      total.credits += income.credits;
+      total.steel += income.steel;
+      total.fuel += income.fuel;
+    });
+    state.resources[side].credits += total.credits;
+    state.resources[side].steel += total.steel;
+    state.resources[side].fuel += total.fuel;
+    return total;
+  }
+
+  function advanceTurn(state) {
+    if (state.status !== "playing") return { ok: false, error: "The campaign is over." };
+    const next = otherSide(state.turn);
+    state.turn = next;
+    if (next === "player") state.day += 1;
+    const hero = state.heroes[next];
+    hero.movement = hero.maxMovement;
+    let income = null;
+    if (state.turns[next] > 0) {
+      income = collectIncome(state, next);
+      addLog(state, getSideLabel(state, next) + " received " + income.credits + " credits, " + income.steel + " steel, and " + income.fuel + " fuel.", "income", next);
+    }
+    state.turns[next] += 1;
+    addLog(state, getSideLabel(state, next) + " begins a turn on day " + state.day + ".", "turn", next);
+    return { ok: true, side: next, income, day: state.day };
+  }
+
+  function recruitUnit(state, side, unitId) {
+    if (state.status !== "playing") return { ok: false, error: "The campaign is over." };
+    if (state.turn !== side) return { ok: false, error: "It is not this commander's turn." };
+    const faction = getFactionForSide(state, side);
+    if (!faction.units.includes(unitId)) return { ok: false, error: "This faction cannot recruit that unit." };
+    const hero = state.heroes[side];
+    const town = getSiteAt(state, hero.x, hero.y);
+    if (!town || town.type !== "town" || town.owner !== side) return { ok: false, error: "Move the hero onto a friendly town to recruit." };
+    const unit = UNITS[unitId];
+    const existing = hero.army.find(stack => stack.unit === unitId);
+    if (!existing && hero.army.length >= MAX_ARMY_STACKS) return { ok: false, error: "The army already has five stacks." };
+    const resources = state.resources[side];
+    const cost = unit.cost;
+    if (resources.credits < cost.credits || resources.steel < cost.steel || resources.fuel < cost.fuel) {
+      return { ok: false, error: "Not enough resources for " + unit.name + "." };
+    }
+    resources.credits -= cost.credits;
+    resources.steel -= cost.steel;
+    resources.fuel -= cost.fuel;
+    if (existing) existing.count += unit.packSize;
+    else hero.army.push({ unit: unitId, count: unit.packSize });
+    addLog(state, getSideLabel(state, side) + " recruited " + unit.packSize + " " + unit.name + " at " + town.name + ".", "recruit", side);
+    return { ok: true, unitId, count: unit.packSize, cost: copyResources(cost) };
+  }
+
+  function nextRandom(battle) {
+    battle.rngState = (Math.imul(battle.rngState, 1664525) + 1013904223) >>> 0;
+    return battle.rngState / 4294967296;
+  }
+
+  function createBattleUnits(army, side) {
+    const attackerPositions = [[0, 1], [0, 3], [1, 0], [1, 2], [1, 4]];
+    const defenderPositions = [[6, 1], [6, 3], [5, 0], [5, 2], [5, 4]];
+    const positions = side === "attacker" ? attackerPositions : defenderPositions;
+    return army.filter(stack => stack.count > 0).map((stack, index) => {
+      const stats = UNITS[stack.unit];
+      const position = positions[index % positions.length];
+      return {
+        id: side + "-" + index,
+        side,
+        unit: stack.unit,
+        name: stats.name,
+        count: stack.count,
+        initialCount: stack.count,
+        totalHp: stack.count * stats.hp,
+        maxTotalHp: stack.count * stats.hp,
+        x: position[0],
+        y: position[1],
+        acted: false,
+        moved: false,
+        counteracted: false
+      };
+    });
+  }
+
+  function createBattle(state, encounter) {
+    const attackerSide = encounter.attackerSide;
+    const attacker = state.heroes[attackerSide];
+    let defenderSide;
+    let defenderArmy;
+    let defenderName;
+    let defenderFaction;
+    if (encounter.targetType === "hero") {
+      defenderSide = encounter.targetId;
+      const defender = state.heroes[defenderSide];
+      defenderArmy = cloneArmy(defender.army);
+      defenderName = defender.name;
+      defenderFaction = defender.faction;
+    } else {
+      const site = getSite(state, encounter.targetId);
+      if (!site) throw new Error("Unknown battle site");
+      defenderSide = site.owner;
+      defenderArmy = cloneArmy(site.guard);
+      defenderName = site.name;
+      defenderFaction = site.owner === "neutral" ? "neutral" : getFactionForSide(state, site.owner).id;
+    }
+    let humanSide = null;
+    if (state.mode === "hotseat") {
+      if (attackerSide !== "neutral" && defenderSide !== "neutral") humanSide = "both";
+      else if (attackerSide !== "neutral") humanSide = "attacker";
+      else if (defenderSide !== "neutral") humanSide = "defender";
+    } else if (attackerSide === "player") humanSide = "attacker";
+    else if (defenderSide === "player") humanSide = "defender";
+    const battle = {
+      mode: state.mode,
+      status: "active",
+      winner: null,
+      round: 1,
+      maxRounds: 20,
+      activeSide: "attacker",
+      humanSide,
+      cols: BATTLE_COLS,
+      rows: BATTLE_ROWS,
+      obstacles: [{ x: 3, y: 0 }, { x: 3, y: 4 }],
+      attackerSide,
+      defenderSide,
+      attackerName: attacker.name,
+      defenderName,
+      attackerFaction: attacker.faction,
+      defenderFaction,
+      units: createBattleUnits(attacker.army, "attacker").concat(createBattleUnits(defenderArmy, "defender")),
+      context: Object.assign({}, encounter, { defenderSide }),
+      rngState: state.rngState,
+      log: [],
+      applied: false
+    };
+    battle.log.push({ round: 1, side: "attacker", text: attacker.name + " engages " + defenderName + "." });
+    return battle;
+  }
+
+  function livingUnits(battle, side) {
+    return battle.units.filter(unit => unit.totalHp > 0 && (!side || unit.side === side));
+  }
+
+  function getBattleUnit(battle, unitId) {
+    return battle.units.find(unit => unit.id === unitId && unit.totalHp > 0) || null;
+  }
+
+  function getBattleUnitAt(battle, x, y) {
+    return battle.units.find(unit => unit.totalHp > 0 && unit.x === x && unit.y === y) || null;
+  }
+
+  function isObstacle(battle, x, y) {
+    return battle.obstacles.some(obstacle => obstacle.x === x && obstacle.y === y);
+  }
+
+  function battleDistance(a, b) {
+    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  }
+
+  function refreshUnitCount(unit) {
+    const stats = UNITS[unit.unit];
+    unit.count = unit.totalHp > 0 ? Math.ceil(unit.totalHp / stats.hp) : 0;
+    return unit.count;
+  }
+
+  function getBattleReachable(battle, unitId) {
+    const unit = getBattleUnit(battle, unitId);
+    if (!unit || unit.acted || unit.moved || battle.status !== "active") return [];
+    const stats = UNITS[unit.unit];
+    const distances = new Map();
+    const queue = [{ x: unit.x, y: unit.y, cost: 0 }];
+    distances.set(unit.x + "," + unit.y, 0);
+    const directions = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+    while (queue.length) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const current = queue.shift();
+      if (current.cost !== distances.get(current.x + "," + current.y)) continue;
+      directions.forEach(direction => {
+        const x = current.x + direction[0];
+        const y = current.y + direction[1];
+        if (x < 0 || y < 0 || x >= battle.cols || y >= battle.rows) return;
+        if (isObstacle(battle, x, y) || getBattleUnitAt(battle, x, y)) return;
+        const cost = current.cost + 1;
+        if (cost > stats.movement) return;
+        const key = x + "," + y;
+        if (distances.has(key) && distances.get(key) <= cost) return;
+        distances.set(key, cost);
+        queue.push({ x, y, cost });
+      });
+    }
+    return Array.from(distances.entries()).filter(entry => entry[1] > 0).map(entry => {
+      const parts = entry[0].split(",").map(Number);
+      return { x: parts[0], y: parts[1], cost: entry[1] };
+    });
+  }
+
+  function moveBattleUnit(battle, unitId, x, y) {
+    if (battle.status !== "active") return { ok: false, error: "The battle is over." };
+    const unit = getBattleUnit(battle, unitId);
+    if (!unit) return { ok: false, error: "That stack has been destroyed." };
+    if (unit.side !== battle.activeSide) return { ok: false, error: "It is not this stack's phase." };
+    if (unit.acted || unit.moved) return { ok: false, error: "This stack has already moved or acted." };
+    const reachable = getBattleReachable(battle, unitId);
+    if (!reachable.some(tile => tile.x === x && tile.y === y)) return { ok: false, error: "That battlefield tile is not reachable." };
+    unit.x = x;
+    unit.y = y;
+    unit.moved = true;
+    battle.log.push({ round: battle.round, side: unit.side, text: unit.name + " repositions to " + String.fromCharCode(65 + x) + (y + 1) + "." });
+    return { ok: true };
+  }
+
+  function getAttackableTargets(battle, unitId) {
+    const unit = getBattleUnit(battle, unitId);
+    if (!unit || unit.acted || battle.status !== "active" || unit.side !== battle.activeSide) return [];
+    const stats = UNITS[unit.unit];
+    return livingUnits(battle, otherBattleSide(unit.side)).filter(target => battleDistance(unit, target) <= stats.range);
+  }
+
+  function calculateDamage(battle, attacker, defender, isCounter) {
+    const attack = UNITS[attacker.unit];
+    const defense = UNITS[defender.unit];
+    refreshUnitCount(attacker);
+    const attackFactor = clamp(1 + 0.05 * (attack.attack - defense.defense), 0.6, 1.6);
+    const variance = 0.9 + nextRandom(battle) * 0.2;
+    const attackerFaction = attacker.side === "attacker" ? battle.attackerFaction : battle.defenderFaction;
+    const defenderFaction = defender.side === "attacker" ? battle.attackerFaction : battle.defenderFaction;
+    let factionModifier = 1;
+    if (attackerFaction === "vanguard") factionModifier *= 1.15;
+    if (defenderFaction === "dominion") factionModifier *= 0.85;
+    if (isCounter) factionModifier *= 0.5;
+    return Math.max(1, Math.round(attacker.count * attack.damage * attackFactor * variance * factionModifier));
+  }
+
+  function applyDamage(unit, damage) {
+    const before = unit.count;
+    unit.totalHp = Math.max(0, unit.totalHp - damage);
+    refreshUnitCount(unit);
+    return { before, after: unit.count, casualties: Math.max(0, before - unit.count) };
+  }
+
+  function checkBattleWinner(battle) {
+    if (battle.status !== "active") return battle.winner;
+    const attackers = livingUnits(battle, "attacker").length;
+    const defenders = livingUnits(battle, "defender").length;
+    if (attackers && defenders) return null;
+    battle.winner = attackers ? "attacker" : "defender";
+    if (!attackers && !defenders) battle.winner = "defender";
+    battle.status = "finished";
+    battle.log.push({ round: battle.round, side: battle.winner, text: (battle.winner === "attacker" ? battle.attackerName : battle.defenderName) + " wins the battle." });
+    return battle.winner;
+  }
+
+  function attackBattleUnit(battle, attackerId, targetId) {
+    if (battle.status !== "active") return { ok: false, error: "The battle is over." };
+    const attacker = getBattleUnit(battle, attackerId);
+    const target = getBattleUnit(battle, targetId);
+    if (!attacker || !target) return { ok: false, error: "That stack is no longer available." };
+    if (attacker.side !== battle.activeSide) return { ok: false, error: "It is not this stack's phase." };
+    if (attacker.acted) return { ok: false, error: "This stack has already acted." };
+    if (attacker.side === target.side) return { ok: false, error: "Choose an opposing stack." };
+    const stats = UNITS[attacker.unit];
+    if (battleDistance(attacker, target) > stats.range) return { ok: false, error: "The target is out of range." };
+    const damage = calculateDamage(battle, attacker, target, false);
+    const result = applyDamage(target, damage);
+    attacker.acted = true;
+    attacker.moved = true;
+    battle.log.push({ round: battle.round, side: attacker.side, text: attacker.name + " deals " + damage + " damage to " + target.name + " (" + result.casualties + " lost)." });
+    let counterDamage = 0;
+    checkBattleWinner(battle);
+    const defenderStats = UNITS[target.unit];
+    if (battle.status === "active" && target.totalHp > 0 && !target.counteracted && battleDistance(attacker, target) <= defenderStats.range) {
+      target.counteracted = true;
+      counterDamage = calculateDamage(battle, target, attacker, true);
+      const counterResult = applyDamage(attacker, counterDamage);
+      battle.log.push({ round: battle.round, side: target.side, text: target.name + " counterattacks for " + counterDamage + " damage (" + counterResult.casualties + " lost)." });
+      checkBattleWinner(battle);
+    }
+    return { ok: true, damage, casualties: result.casualties, counterDamage, winner: battle.winner };
+  }
+
+  function waitBattleUnit(battle, unitId) {
+    const unit = getBattleUnit(battle, unitId);
+    if (!unit || unit.side !== battle.activeSide || battle.status !== "active") return { ok: false, error: "This stack cannot wait." };
+    unit.acted = true;
+    unit.moved = true;
+    battle.log.push({ round: battle.round, side: unit.side, text: unit.name + " holds position." });
+    return { ok: true };
+  }
+
+  function battleSidePower(battle, side) {
+    return livingUnits(battle, side).reduce((total, unit) => total + unit.totalHp + armyPower([{ unit: unit.unit, count: unit.count }]), 0);
+  }
+
+  function completeBattlePhase(battle) {
+    if (battle.status !== "active") return { ok: false, winner: battle.winner };
+    if (battle.activeSide === "attacker") {
+      battle.activeSide = "defender";
+      return { ok: true, activeSide: "defender", round: battle.round };
+    }
+    if (battle.round >= battle.maxRounds) {
+      const attackerPower = battleSidePower(battle, "attacker");
+      const defenderPower = battleSidePower(battle, "defender");
+      battle.winner = attackerPower === defenderPower ? "defender" : (attackerPower > defenderPower ? "attacker" : "defender");
+      battle.status = "finished";
+      livingUnits(battle, otherBattleSide(battle.winner)).forEach(unit => {
+        unit.totalHp = 0;
+        unit.count = 0;
+      });
+      battle.log.push({ round: battle.round, side: battle.winner, text: "The battle reaches its round limit; surviving strength decides the field and the losing stacks are overrun." });
+      return { ok: true, winner: battle.winner };
+    }
+    battle.round += 1;
+    battle.activeSide = "attacker";
+    livingUnits(battle).forEach(unit => {
+      unit.acted = false;
+      unit.moved = false;
+      unit.counteracted = false;
+    });
+    battle.log.push({ round: battle.round, side: "attacker", text: "Round " + battle.round + " begins." });
+    return { ok: true, activeSide: "attacker", round: battle.round };
+  }
+
+  function runBattleAiPhase(battle, side) {
+    if (battle.status !== "active" || battle.activeSide !== side) return { ok: false, error: "Invalid AI battle phase" };
+    const units = livingUnits(battle, side);
+    units.forEach(unit => {
+      if (battle.status !== "active" || unit.totalHp <= 0 || unit.acted) return;
+      let targets = livingUnits(battle, otherBattleSide(side));
+      if (!targets.length) {
+        checkBattleWinner(battle);
+        return;
+      }
+      targets.sort((a, b) => battleDistance(unit, a) - battleDistance(unit, b) || a.totalHp - b.totalHp);
+      let target = targets[0];
+      const stats = UNITS[unit.unit];
+      if (battleDistance(unit, target) > stats.range) {
+        const currentDistance = battleDistance(unit, target);
+        const choices = getBattleReachable(battle, unit.id).map(tile => {
+          const distance = Math.abs(tile.x - target.x) + Math.abs(tile.y - target.y);
+          return { x: tile.x, y: tile.y, cost: tile.cost, distance, canAttack: distance <= stats.range };
+        });
+        choices.push({ x: unit.x, y: unit.y, cost: 0, distance: currentDistance, canAttack: currentDistance <= stats.range });
+        choices.sort((a, b) => Number(b.canAttack) - Number(a.canAttack) || a.distance - b.distance || a.cost - b.cost);
+        const best = choices[0];
+        if (best && (best.x !== unit.x || best.y !== unit.y)) moveBattleUnit(battle, unit.id, best.x, best.y);
+      }
+      targets = livingUnits(battle, otherBattleSide(side));
+      targets.sort((a, b) => battleDistance(unit, a) - battleDistance(unit, b) || a.totalHp - b.totalHp);
+      target = targets[0];
+      if (target && battleDistance(unit, target) <= stats.range) attackBattleUnit(battle, unit.id, target.id);
+      else if (unit.totalHp > 0) waitBattleUnit(battle, unit.id);
+    });
+    checkBattleWinner(battle);
+    return { ok: true, winner: battle.winner };
+  }
+
+  function autoResolveBattle(battle) {
+    let safety = 0;
+    while (battle.status === "active" && safety < 100) {
+      runBattleAiPhase(battle, battle.activeSide);
+      if (battle.status === "active") completeBattlePhase(battle);
+      safety += 1;
+    }
+    if (battle.status === "active") checkBattleWinner(battle);
+    return battle;
+  }
+
+  function syncArmyFromUnits(battle, side) {
+    return livingUnits(battle, side).map(unit => {
+      refreshUnitCount(unit);
+      return { unit: unit.unit, count: unit.count };
+    });
+  }
+
+  function recordLosses(state, side, battleSide, battle) {
+    if (!state.stats[side]) return;
+    const losses = battle.units.filter(unit => unit.side === battleSide).reduce((total, unit) => total + Math.max(0, unit.initialCount - unit.count), 0);
+    state.stats[side].unitsLost += losses;
+  }
+
+  function applyBattleResult(state, battle) {
+    if (battle.applied) return state;
+    if (battle.status !== "finished" || !battle.winner) throw new Error("Battle is not finished");
+    battle.applied = true;
+    state.rngState = battle.rngState;
+    const context = battle.context;
+    const attacker = state.heroes[context.attackerSide];
+    const attackerArmy = syncArmyFromUnits(battle, "attacker");
+    const defenderArmy = syncArmyFromUnits(battle, "defender");
+    recordLosses(state, context.attackerSide, "attacker", battle);
+    attacker.army = attackerArmy;
+    attacker.alive = armyCount(attackerArmy) > 0;
+    if (context.targetType === "hero") {
+      const defender = state.heroes[context.targetId];
+      recordLosses(state, context.targetId, "defender", battle);
+      defender.army = defenderArmy;
+      defender.alive = armyCount(defenderArmy) > 0;
+    } else {
+      const site = getSite(state, context.targetId);
+      site.guard = defenderArmy;
+      if (context.defenderSide === "player" || context.defenderSide === "enemy") recordLosses(state, context.defenderSide, "defender", battle);
+    }
+    const winningSide = battle.winner === "attacker" ? context.attackerSide : context.defenderSide;
+    if (winningSide === "player" || winningSide === "enemy") state.stats[winningSide].battlesWon += 1;
+    addLog(state, (battle.winner === "attacker" ? battle.attackerName : battle.defenderName) + " wins at " + String.fromCharCode(65 + context.x) + (context.y + 1) + ".", "battle", winningSide === "neutral" ? state.turn : winningSide);
+    if (battle.winner === "attacker" && context.targetType === "site") {
+      captureSite(state, getSite(state, context.targetId), context.attackerSide);
+    }
+    checkCampaignEnd(state);
+    return state;
+  }
+
+  function chooseAiTarget(state, side) {
+    const aiSide = side || "enemy";
+    const hero = state.heroes[aiSide];
+    const foeSide = otherSide(aiSide);
+    const foe = state.heroes[foeSide];
+    const reachable = getReachableTiles(state, aiSide);
+    if (!reachable.length) return null;
+    const foeTile = reachable.find(tile => tile.x === foe.x && tile.y === foe.y);
+    if (foeTile && armyPower(hero.army) >= armyPower(foe.army) * 0.8) return { x: foe.x, y: foe.y, reason: "hero" };
+    const siteChoices = reachable.map(tile => {
+      const site = getSiteAt(state, tile.x, tile.y);
+      if (!site || site.owner === aiSide) return null;
+      const guardPower = armyPower(site.guard);
+      const ownPower = armyPower(hero.army);
+      const score = tile.cost + (site.type === "town" ? -3 : 0) + (site.owner === foeSide ? -2 : 0) + guardPower / Math.max(50, ownPower) * 4;
+      return { x: tile.x, y: tile.y, score, reason: "site" };
+    }).filter(Boolean).sort((a, b) => a.score - b.score);
+    if (siteChoices.length) return siteChoices[0];
+    const targets = state.sites.filter(site => site.owner !== aiSide).map(site => ({ x: site.x, y: site.y }));
+    targets.push({ x: foe.x, y: foe.y });
+    if (!targets.length) return null;
+    targets.sort((a, b) => {
+      const distanceA = Math.abs(hero.x - a.x) + Math.abs(hero.y - a.y);
+      const distanceB = Math.abs(hero.x - b.x) + Math.abs(hero.y - b.y);
+      return distanceA - distanceB;
+    });
+    const target = targets[0];
+    const steps = reachable.slice().sort((a, b) => {
+      const distanceA = Math.abs(a.x - target.x) + Math.abs(a.y - target.y);
+      const distanceB = Math.abs(b.x - target.x) + Math.abs(b.y - target.y);
+      return distanceA - distanceB || a.cost - b.cost;
+    });
+    return steps.length ? { x: steps[0].x, y: steps[0].y, reason: "advance" } : null;
+  }
+
+  return {
+    FACTIONS,
+    UNITS,
+    TERRAIN,
+    SITE_TYPES,
+    STARTING_RESOURCES,
+    MAX_ARMY_STACKS,
+    BATTLE_COLS,
+    BATTLE_ROWS,
+    otherSide,
+    otherBattleSide,
+    clamp,
+    cloneArmy,
+    armyCount,
+    armyPower,
+    makeArmy,
+    createInitialState,
+    addLog,
+    getTile,
+    getSiteAt,
+    getSite,
+    getHeroAt,
+    getFactionForSide,
+    getSideLabel,
+    terrainCost,
+    getReachableTiles,
+    findPath,
+    moveHero,
+    collectIncome,
+    advanceTurn,
+    recruitUnit,
+    createBattle,
+    livingUnits,
+    getBattleUnit,
+    getBattleUnitAt,
+    battleDistance,
+    getBattleReachable,
+    moveBattleUnit,
+    getAttackableTargets,
+    attackBattleUnit,
+    waitBattleUnit,
+    completeBattlePhase,
+    runBattleAiPhase,
+    autoResolveBattle,
+    applyBattleResult,
+    chooseAiTarget,
+    checkCampaignEnd
+  };
+});
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  const C = window.IronCore;
+  const byId = id => document.getElementById(id);
+  let state = null;
+  let mode = "ai";
+  let selectedFactions = { player: "concord", enemy: "vanguard" };
+  let selectedTile = null;
+  let currentBattle = null;
+  let selectedBattleUnit = null;
+  let battleCompletion = null;
+  let battleBusy = false;
+  let aiRunning = false;
+  let mapBusy = false;
+  let passAction = null;
+  let toastTimer = null;
+  let sessionVersion = 0;
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>'"]/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "'": "&#39;",
+      "\"": "&quot;"
+    })[character]);
+  }
+
+  function delay(milliseconds) {
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
+  }
+
+  function brandSvg() {
+    return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="50" r="31" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5"/><path d="M50 5V95M5 50H95" stroke="currentColor" stroke-width="1"/><path d="M50 17L59 41L83 50L59 59L50 83L41 59L17 50L41 41Z" fill="currentColor"/><circle cx="50" cy="50" r="7" fill="#111714" stroke="currentColor" stroke-width="2"/></svg>';
+  }
+
+  function emblemSvg(factionId) {
+    if (factionId === "concord") {
+      return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="1"/><path d="M50 12L58 39L88 50L58 61L50 88L42 61L12 50L42 39Z" fill="currentColor"/><circle cx="50" cy="50" r="8" fill="#17201b"/></svg>';
+    }
+    if (factionId === "vanguard") {
+      return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="2"/><path d="M50 8L61 37L93 38L68 57L77 89L50 70L23 89L32 57L7 38L39 37Z" fill="currentColor"/><path d="M50 27L55 43L72 44L59 55L63 72L50 63L37 72L41 55L28 44L45 43Z" fill="#17201b"/></svg>';
+    }
+    if (factionId === "dominion") {
+      return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M50 5L95 50L50 95L5 50Z" stroke="currentColor" stroke-width="3"/><path d="M50 20L80 50L50 80L20 50Z" fill="currentColor"/><path d="M50 32L68 50L50 68L32 50Z" fill="#17201b"/><circle cx="50" cy="50" r="6" fill="currentColor"/></svg>';
+    }
+    return brandSvg();
+  }
+
+  function unitSvg(icon) {
+    const common = 'viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    if (icon === "tank") {
+      return '<svg ' + common + '><path d="M7 29H41V37H7Z" fill="currentColor" fill-opacity=".18"/><path d="M14 29V22H32V29M32 24H44"/><circle cx="13" cy="38" r="4" fill="#17201b"/><circle cx="25" cy="38" r="4" fill="#17201b"/><circle cx="37" cy="38" r="4" fill="#17201b"/><path d="M19 22V16H28V22"/></svg>';
+    }
+    if (icon === "artillery") {
+      return '<svg ' + common + '><circle cx="15" cy="32" r="9" fill="currentColor" fill-opacity=".12"/><circle cx="15" cy="32" r="3"/><path d="M18 27L40 10M23 29L40 17M20 36L38 42M8 39L3 43"/><path d="M35 8L43 13" stroke-width="4"/></svg>';
+    }
+    if (icon === "scout") {
+      return '<svg ' + common + '><circle cx="14" cy="30" r="8" fill="currentColor" fill-opacity=".12"/><circle cx="34" cy="30" r="8" fill="currentColor" fill-opacity=".12"/><path d="M20 25L24 20L28 25M22 29H26M14 12V18M34 12V18M9 15L14 18L19 15M29 15L34 18L39 15"/></svg>';
+    }
+    return '<svg ' + common + '><circle cx="22" cy="10" r="5" fill="currentColor" fill-opacity=".18"/><path d="M15 22L22 16L29 22L27 34H17Z" fill="currentColor" fill-opacity=".12"/><path d="M17 34L13 44M27 34L31 44M14 23L7 31M29 22L38 17M31 12L41 36M36 29L41 36"/></svg>';
+  }
+
+  function siteSvg(icon) {
+    const common = 'viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    if (icon === "town") {
+      return '<svg ' + common + '><path d="M5 41H43M8 41V19H20V41M20 41V9H33V41M33 41V24H41V41" fill="currentColor" fill-opacity=".12"/><path d="M13 25H16M13 31H16M25 15H29M25 22H29M25 29H29M36 30H39"/></svg>';
+    }
+    if (icon === "credits") {
+      return '<svg ' + common + '><circle cx="24" cy="24" r="17" fill="currentColor" fill-opacity=".12"/><circle cx="24" cy="24" r="12"/><path d="M29 17C27 14 19 14 19 20C19 27 30 22 30 29C30 35 21 35 18 31M24 11V37"/></svg>';
+    }
+    if (icon === "steel") {
+      return '<svg ' + common + '><path d="M8 32L13 20H31L36 32Z" fill="currentColor" fill-opacity=".14"/><path d="M14 20L18 10H34L31 20M8 32H36L32 39H12Z"/><path d="M18 25H28"/></svg>';
+    }
+    return '<svg ' + common + '><path d="M24 5C19 14 11 22 11 31C11 39 17 43 24 43C31 43 37 39 37 31C37 22 29 14 24 5Z" fill="currentColor" fill-opacity=".14"/><path d="M18 32C18 36 21 38 25 38"/></svg>';
+  }
+
+  function toast(message) {
+    const element = byId("toast");
+    element.textContent = message;
+    element.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => element.classList.add("hidden"), 3200);
+  }
+
+  function factionStyle(factionId) {
+    const faction = C.FACTIONS[factionId];
+    return faction ? '--faction-color:' + faction.color : '';
+  }
+
+  function sideColor(side) {
+    if (!state) return "#b7b49f";
+    const faction = C.getFactionForSide(state, side);
+    return faction ? faction.color : "#b7b49f";
+  }
+
+  function ownerName(owner) {
+    if (owner === "neutral") return "Neutral";
+    if (!state) return owner;
+    const faction = C.getFactionForSide(state, owner);
+    return faction ? faction.name : owner;
+  }
+
+  function controllerName(side) {
+    if (!state) return side;
+    return C.getSideLabel(state, side);
+  }
+
+  function canControlMapSide(side) {
+    if (!state || state.status !== "playing" || aiRunning || mapBusy || currentBattle) return false;
+    return state.turn === side && (state.mode === "hotseat" || side === "player");
+  }
+
+  function canAfford(resources, cost) {
+    return resources.credits >= cost.credits && resources.steel >= cost.steel && resources.fuel >= cost.fuel;
+  }
+
+  function formatCost(cost) {
+    const parts = [];
+    if (cost.credits) parts.push(cost.credits + " cr");
+    if (cost.steel) parts.push(cost.steel + " steel");
+    if (cost.fuel) parts.push(cost.fuel + " fuel");
+    return parts.join(" · ") || "Free";
+  }
+
+  function formatIncome(income) {
+    const parts = [];
+    if (income.credits) parts.push("+" + income.credits + " credits");
+    if (income.steel) parts.push("+" + income.steel + " steel");
+    if (income.fuel) parts.push("+" + income.fuel + " fuel");
+    return parts.join(" · ");
+  }
+
+  function renderFactionOptions(side) {
+    const container = byId(side === "player" ? "player-faction-options" : "enemy-faction-options");
+    container.innerHTML = Object.values(C.FACTIONS).map(faction => {
+      const selected = selectedFactions[side] === faction.id;
+      return '<button type="button" class="faction-card' + (selected ? ' selected' : '') + '" data-side="' + side + '" data-faction="' + faction.id + '" style="--faction-color:' + faction.color + '" aria-pressed="' + selected + '">' +
+        '<span class="faction-emblem">' + emblemSvg(faction.id) + '</span>' +
+        '<span><strong>' + escapeHtml(faction.name) + '</strong><small>' + escapeHtml(faction.description) + '</small></span>' +
+        '<span class="faction-bonus">' + escapeHtml(faction.bonus) + '</span>' +
+        '</button>';
+    }).join("");
+  }
+
+  function renderStartOptions() {
+    document.querySelectorAll(".mode-button").forEach(button => {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    byId("player-faction-label").textContent = mode === "ai" ? "Your faction" : "Player 1 faction";
+    byId("enemy-faction-label").textContent = mode === "ai" ? "AI opponent" : "Player 2 faction";
+    renderFactionOptions("player");
+    renderFactionOptions("enemy");
+    const player = C.FACTIONS[selectedFactions.player];
+    const enemy = C.FACTIONS[selectedFactions.enemy];
+    byId("setup-summary").textContent = player.short + " versus " + enemy.short + " // " + (mode === "ai" ? "Solo campaign" : "Two-command hotseat");
+    byId("start-button").innerHTML = (mode === "ai" ? "Begin operation" : "Begin hotseat") + ' <span>→</span>';
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    if (selectedFactions.player === selectedFactions.enemy) {
+      selectedFactions.enemy = Object.keys(C.FACTIONS).find(id => id !== selectedFactions.player);
+    }
+    renderStartOptions();
+  }
+
+  function selectFaction(side, factionId) {
+    if (!C.FACTIONS[factionId]) return;
+    const other = side === "player" ? "enemy" : "player";
+    const previous = selectedFactions[side];
+    if (selectedFactions[other] === factionId) selectedFactions[other] = previous;
+    selectedFactions[side] = factionId;
+    renderStartOptions();
+  }
+
+  function startGame() {
+    sessionVersion += 1;
+    state = C.createInitialState(selectedFactions.player, selectedFactions.enemy, mode);
+    selectedTile = { x: state.heroes.player.x, y: state.heroes.player.y };
+    currentBattle = null;
+    selectedBattleUnit = null;
+    battleCompletion = null;
+    aiRunning = false;
+    mapBusy = false;
+    battleBusy = false;
+    passAction = null;
+    byId("start-screen").classList.add("hidden");
+    byId("end-overlay").classList.add("hidden");
+    byId("pass-overlay").classList.add("hidden");
+    byId("battle-overlay").classList.add("hidden");
+    byId("game-header").classList.remove("hidden");
+    byId("game-screen").classList.remove("hidden");
+    byId("header-emblem").innerHTML = brandSvg();
+    renderAll();
+  }
+
+  function showStartScreen() {
+    sessionVersion += 1;
+    const completion = battleCompletion;
+    state = null;
+    currentBattle = null;
+    battleCompletion = null;
+    aiRunning = false;
+    mapBusy = false;
+    battleBusy = false;
+    passAction = null;
+    byId("game-header").classList.add("hidden");
+    byId("game-screen").classList.add("hidden");
+    byId("battle-overlay").classList.add("hidden");
+    byId("pass-overlay").classList.add("hidden");
+    byId("end-overlay").classList.add("hidden");
+    byId("help-overlay").classList.add("hidden");
+    byId("start-screen").classList.remove("hidden");
+    renderStartOptions();
+    if (completion) completion();
+  }
+
+  function renderHeader() {
+    const activeSide = state.turn;
+    const faction = C.getFactionForSide(state, activeSide);
+    const resources = state.resources[activeSide];
+    const ownerLabel = state.mode === "hotseat" ? controllerName(activeSide) + " stockpile" : activeSide === "player" ? "Your stockpile" : "AI stockpile";
+    byId("resource-bar").innerHTML = '<span class="resource-owner" style="color:' + faction.color + '">' + escapeHtml(ownerLabel) + '</span>' +
+      [["credits", "Credits", resources.credits], ["steel", "Steel", resources.steel], ["fuel", "Fuel", resources.fuel]].map(resource => {
+        return '<div class="resource-item">' + siteSvg(resource[0]) + '<div><span>' + resource[1] + '</span><strong>' + resource[2] + '</strong></div></div>';
+      }).join("");
+    const endButton = byId("end-turn-button");
+    endButton.disabled = !canControlMapSide(activeSide);
+    endButton.innerHTML = aiRunning ? 'AI moving <span>···</span>' : state.mode === "hotseat" ? 'End ' + controllerName(activeSide) + ' turn <span>→</span>' : 'End turn <span>→</span>';
+  }
+
+  function armyListHtml(army, factionId) {
+    if (!army.length) return '<p class="empty-note">No surviving stacks.</p>';
+    return '<div class="army-list">' + army.map(stack => {
+      const unit = C.UNITS[stack.unit];
+      return '<div class="army-stack" style="' + factionStyle(factionId) + '">' +
+        '<span class="unit-icon">' + unitSvg(unit.icon) + '</span>' +
+        '<span><strong>' + escapeHtml(unit.name) + '</strong><small>' + escapeHtml(unit.role.trim()) + ' · ' + unit.attack + '/' + unit.defense + '</small></span>' +
+        '<span class="stack-count">' + stack.count + '<small>UNITS</small></span>' +
+        '</div>';
+    }).join("") + '</div>';
+  }
+
+  function renderHeroPanel() {
+    const side = state.turn;
+    const hero = state.heroes[side];
+    const faction = C.getFactionForSide(state, side);
+    const stats = state.stats[side];
+    const movementPercent = Math.max(0, hero.movement / hero.maxMovement * 100);
+    byId("hero-panel").innerHTML =
+      '<section class="commander-card" style="' + factionStyle(faction.id) + '">' +
+        '<div class="commander-line"><span class="commander-emblem">' + emblemSvg(faction.id) + '</span><div><h2>' + escapeHtml(faction.name) + '</h2><p>' + escapeHtml(controllerName(side)) + ' // Field command</p></div></div>' +
+        '<h3 class="commander-name">' + escapeHtml(hero.name) + '</h3><span class="commander-subtitle">' + escapeHtml(faction.motto) + '</span>' +
+        '<div class="movement-block"><div class="movement-label"><span>Movement</span><strong>' + hero.movement + ' / ' + hero.maxMovement + ' MP</strong></div><div class="movement-track"><div class="movement-fill" style="width:' + movementPercent + '%"></div></div></div>' +
+        '<div class="faction-bonus-box"><strong>Faction doctrine</strong>' + escapeHtml(faction.bonus) + '</div>' +
+      '</section>' +
+      '<section class="army-section"><div class="panel-label"><span>Field army</span><span>' + C.armyCount(hero.army) + ' units</span></div>' + armyListHtml(hero.army, faction.id) + '</section>' +
+      '<section class="army-section"><div class="panel-label"><span>Campaign record</span><span>Day ' + state.day + '</span></div><div class="stat-grid">' +
+        '<div class="stat-box"><span>Battles won</span><strong>' + stats.battlesWon + '</strong></div>' +
+        '<div class="stat-box"><span>Sites taken</span><strong>' + stats.sitesCaptured + '</strong></div>' +
+        '<div class="stat-box"><span>Units lost</span><strong>' + stats.unitsLost + '</strong></div>' +
+        '<div class="stat-box"><span>Army power</span><strong>' + Math.round(C.armyPower(hero.army)) + '</strong></div>' +
+      '</div></section>';
+  }
+
+  function tileDescription(tile, site, hero) {
+    const terrain = C.TERRAIN[tile.terrain];
+    let label = String.fromCharCode(65 + tile.x) + (tile.y + 1) + ', ' + terrain.name;
+    if (site) label += ', ' + site.name + ', ' + ownerName(site.owner);
+    if (hero) label += ', ' + hero.name;
+    return label;
+  }
+
+  function renderMap() {
+    const activeSide = state.turn;
+    const faction = C.getFactionForSide(state, activeSide);
+    const reachable = canControlMapSide(activeSide) ? C.getReachableTiles(state, activeSide) : [];
+    const reachableKeys = new Set(reachable.map(tile => tile.x + ',' + tile.y));
+    byId("map-kicker").textContent = 'DAY ' + state.day + ' // ' + (state.mode === "hotseat" ? "HOTSEAT THEATER" : "SOLO THEATER");
+    byId("map-title").textContent = faction.short + ' operation map';
+    byId("turn-badge").style.setProperty('--faction-color', faction.color);
+    byId("turn-badge").innerHTML = '<span class="active-dot"></span>' + escapeHtml(controllerName(activeSide)) + ' turn';
+    byId("map-instruction").textContent = aiRunning ? 'Enemy command is issuing orders…' : canControlMapSide(activeSide) ? 'Select a highlighted destination, then confirm in Orders or select it again.' : 'Please wait for the active commander.';
+    byId("adventure-map").innerHTML = state.map.tiles.map(tile => {
+      const terrain = C.TERRAIN[tile.terrain];
+      const site = C.getSiteAt(state, tile.x, tile.y);
+      const hero = C.getHeroAt(state, tile.x, tile.y);
+      const key = tile.x + ',' + tile.y;
+      const isReachable = reachableKeys.has(key);
+      const selected = selectedTile && selectedTile.x === tile.x && selectedTile.y === tile.y;
+      const encounter = isReachable && ((site && site.owner !== activeSide) || (hero && hero.side !== activeSide));
+      const classes = ['map-tile', 'terrain-' + terrain.id, isReachable ? 'reachable' : '', selected ? 'selected' : '', encounter ? 'encounter-tile' : ''].filter(Boolean).join(' ');
+      let content = '';
+      if (site) {
+        content += '<span class="site-marker owner-' + site.owner + '" title="' + escapeHtml(site.name) + '">' + siteSvg(C.SITE_TYPES[site.type].icon) + (C.armyCount(site.guard) ? '<i class="site-guard-dot"></i>' : '') + '</span>';
+      }
+      if (hero) {
+        const heroFaction = C.getFactionForSide(state, hero.side);
+        const markerLabel = state.mode === "hotseat" ? (hero.side === "player" ? '1' : '2') : (hero.side === "player" ? 'Y' : 'A');
+        content += '<span class="hero-marker ' + hero.side + '" style="--hero-color:' + heroFaction.color + '" title="' + escapeHtml(hero.name) + '"><span>' + markerLabel + '</span></span>';
+      }
+      content += '<span class="tile-coordinates">' + String.fromCharCode(65 + tile.x) + (tile.y + 1) + '</span>';
+      return '<button type="button" class="' + classes + '" data-x="' + tile.x + '" data-y="' + tile.y + '" role="gridcell" aria-label="' + escapeHtml(tileDescription(tile, site, hero)) + '">' + content + '</button>';
+    }).join('');
+    byId("log-day").textContent = 'DAY ' + state.day;
+  }
+
+  function renderLog() {
+    const entries = state.log.slice(-7).reverse();
+    byId("event-log").innerHTML = entries.map(entry => {
+      return '<div class="dispatch ' + entry.type + '"><span class="dispatch-day">D' + entry.day + '</span><span>' + escapeHtml(entry.text) + '</span></div>';
+    }).join('');
+  }
+
+  function guardHtml(site) {
+    if (!C.armyCount(site.guard)) return '<p class="empty-note">No garrison. An entering hero can capture this site.</p>';
+    return '<ul class="guard-list">' + site.guard.map(stack => '<li>' + stack.count + ' × ' + escapeHtml(C.UNITS[stack.unit].name) + '</li>').join('') + '</ul>';
+  }
+
+  function renderContext() {
+    const activeSide = state.turn;
+    const hero = state.heroes[activeSide];
+    const faction = C.getFactionForSide(state, activeSide);
+    const reachable = canControlMapSide(activeSide) ? C.getReachableTiles(state, activeSide) : [];
+    if (!selectedTile) selectedTile = { x: hero.x, y: hero.y };
+    const tile = C.getTile(state, selectedTile.x, selectedTile.y);
+    const site = C.getSiteAt(state, selectedTile.x, selectedTile.y);
+    const visibleHero = C.getHeroAt(state, selectedTile.x, selectedTile.y);
+    const route = reachable.find(option => option.x === selectedTile.x && option.y === selectedTile.y);
+    const terrain = C.TERRAIN[tile.terrain];
+    const sections = [];
+    let title = terrain.name;
+    let subtitle = Number.isFinite(terrain.cost) ? 'Movement cost: ' + terrain.cost + ' MP per tile.' : 'Impassable without a road bridge.';
+    if (site) {
+      title = site.name;
+      subtitle = C.SITE_TYPES[site.type].name + ' // ' + String.fromCharCode(65 + site.x) + (site.y + 1);
+    } else if (visibleHero) {
+      title = visibleHero.name;
+      subtitle = C.getFactionForSide(state, visibleHero.side).name + ' field hero';
+    }
+    let ownerLine = '';
+    if (site) {
+      ownerLine = '<div class="site-owner-line" style="--owner-color:' + (site.owner === 'neutral' ? '#b7b49f' : sideColor(site.owner)) + '"><span class="owner-dot"></span>' + escapeHtml(ownerName(site.owner)) + (site.hq ? ' // Original command' : '') + '</div>';
+    }
+    sections.push('<section class="context-section"><span class="eyebrow">Tile ' + String.fromCharCode(65 + tile.x) + (tile.y + 1) + ' // ' + terrain.name + '</span><h3 class="context-title">' + escapeHtml(title) + '</h3><p class="context-subtitle">' + escapeHtml(subtitle) + '</p>' + ownerLine +
+      '<div class="stat-grid"><div class="stat-box"><span>Move cost</span><strong>' + (Number.isFinite(terrain.cost) ? terrain.cost + ' MP' : 'Blocked') + '</strong></div><div class="stat-box"><span>Army power</span><strong>' + (visibleHero ? Math.round(C.armyPower(visibleHero.army)) : site ? Math.round(C.armyPower(site.guard)) : '—') + '</strong></div></div>' +
+      (site ? '<p class="income-line">' + escapeHtml(formatIncome(C.SITE_TYPES[site.type].income)) + ' / turn</p>' : '') +
+      '</section>');
+
+    if (site && C.armyCount(site.guard) && site.owner !== activeSide) {
+      sections.push('<section class="context-section"><div class="panel-label"><span>Defending garrison</span><span>' + C.armyCount(site.guard) + ' units</span></div>' + guardHtml(site) + '</section>');
+    }
+    if (visibleHero && visibleHero.side !== activeSide) {
+      sections.push('<section class="context-section"><div class="panel-label"><span>Opposing field army</span><span>' + C.armyCount(visibleHero.army) + ' units</span></div>' + armyListHtml(visibleHero.army, visibleHero.faction) + '</section>');
+    }
+
+    sections.push('<section class="context-section"><div class="panel-label"><span>Orders</span><span>' + hero.movement + ' MP available</span></div>' +
+      (route ? '<button type="button" class="order-button" data-action="move">Confirm move to ' + String.fromCharCode(65 + route.x) + (route.y + 1) + ' // ' + route.cost + ' MP</button><p class="empty-note">Select the destination again or use this order to confirm.</p>' : '<p class="empty-note">' + (canControlMapSide(activeSide) ? 'Choose a highlighted map tile. Hover or select any tile to inspect its garrison and income.' : 'Orders are locked until this commander’s turn.') + '</p>') +
+      '</section>');
+
+    const currentSite = C.getSiteAt(state, hero.x, hero.y);
+    if (currentSite && currentSite.type === 'town' && currentSite.owner === activeSide) {
+      const resources = state.resources[activeSide];
+      sections.push('<section class="context-section"><div class="panel-label"><span>Recruitment // ' + escapeHtml(currentSite.name) + '</span><span>' + hero.army.length + '/5 stacks</span></div><div class="recruit-list">' + faction.units.map(unitId => {
+        const unit = C.UNITS[unitId];
+        const affordable = canAfford(resources, unit.cost);
+        const disabled = !canControlMapSide(activeSide) || !affordable;
+        return '<div class="recruit-item" style="' + factionStyle(faction.id) + '"><span class="unit-icon">' + unitSvg(unit.icon) + '</span><div class="recruit-info"><strong>' + escapeHtml(unit.name) + ' +' + unit.packSize + '</strong><small>' + escapeHtml(unit.role.trim()) + ' · RNG ' + unit.range + ' · MOV ' + unit.movement + '</small></div><div class="recruit-buy"><span class="cost-line">' + escapeHtml(formatCost(unit.cost)) + '</span><button type="button" class="small-button" data-recruit="' + unitId + '"' + (disabled ? ' disabled' : '') + '>Recruit</button></div></div>';
+      }).join('') + '</div></section>');
+    } else {
+      sections.push('<section class="context-section"><div class="panel-label"><span>Recruitment</span><span>Town required</span></div><p class="empty-note">Move ' + escapeHtml(hero.name) + ' onto a friendly command town to recruit reinforcements.</p></section>');
+    }
+    byId("context-panel").innerHTML = sections.join('');
+  }
+
+  function showEndScreen() {
+    if (!state || state.status !== 'finished' || currentBattle) return;
+    const winner = state.winner;
+    const faction = C.getFactionForSide(state, winner);
+    const stats = state.stats[winner];
+    byId('end-title').textContent = state.mode === 'ai' ? (winner === 'player' ? 'Victory' : 'Defeat') : controllerName(winner) + ' victory';
+    byId('end-text').textContent = faction.name + ' controls the meridian after ' + state.day + ' days. ' + (state.mode === 'ai' && winner === 'enemy' ? 'The AI command has broken your operation.' : 'The opposing command can no longer contest the theater.');
+    byId('end-emblem').innerHTML = emblemSvg(faction.id);
+    byId('end-emblem').style.color = faction.color;
+    byId('end-stats').innerHTML = '<div class="end-stat"><strong>' + stats.battlesWon + '</strong><span>Battles won</span></div><div class="end-stat"><strong>' + stats.sitesCaptured + '</strong><span>Sites captured</span></div><div class="end-stat"><strong>' + stats.unitsLost + '</strong><span>Units lost</span></div>';
+    byId('end-overlay').classList.remove('hidden');
+  }
+
+  function renderAll() {
+    if (!state) return;
+    renderHeader();
+    renderHeroPanel();
+    renderMap();
+    renderContext();
+    renderLog();
+    showEndScreen();
+  }
+
+  function handleMapSelection(x, y) {
+    if (!canControlMapSide(state.turn)) {
+      if (state.status === 'playing') toast(aiRunning ? 'The AI is currently moving.' : 'Wait for the active commander.');
+      return;
+    }
+    const reachable = C.getReachableTiles(state, state.turn);
+    const route = reachable.find(tile => tile.x === x && tile.y === y);
+    if (route && selectedTile && selectedTile.x === x && selectedTile.y === y) {
+      confirmMove();
+      return;
+    }
+    selectedTile = { x, y };
+    renderMap();
+    renderContext();
+  }
+
+  async function confirmMove() {
+    if (!state || !canControlMapSide(state.turn) || !selectedTile) return;
+    const version = sessionVersion;
+    const side = state.turn;
+    const result = C.moveHero(state, side, selectedTile.x, selectedTile.y);
+    if (!result.ok) {
+      toast(result.error);
+      return;
+    }
+    mapBusy = true;
+    selectedTile = { x: state.heroes[side].x, y: state.heroes[side].y };
+    renderAll();
+    if (result.captured.length) toast('Site captured: ' + result.captured.map(id => C.getSite(state, id).name).join(', '));
+    if (result.encounter) await resolveEncounter(result.encounter);
+    if (version !== sessionVersion) return;
+    mapBusy = false;
+    renderAll();
+  }
+
+  function recruit(unitId) {
+    if (!canControlMapSide(state.turn)) return;
+    const result = C.recruitUnit(state, state.turn, unitId);
+    if (!result.ok) {
+      toast(result.error);
+      return;
+    }
+    toast('Recruited ' + result.count + ' × ' + C.UNITS[unitId].name + '.');
+    renderAll();
+  }
+
+  function endTurn() {
+    if (!canControlMapSide(state.turn)) return;
+    const result = C.advanceTurn(state);
+    if (!result.ok) return;
+    selectedTile = { x: state.heroes[state.turn].x, y: state.heroes[state.turn].y };
+    renderAll();
+    if (state.mode === 'ai' && state.turn === 'enemy') {
+      runAiTurn();
+    } else if (state.mode === 'hotseat') {
+      showCampaignPass();
+    }
+  }
+
+  function showCampaignPass() {
+    const side = state.turn;
+    const faction = C.getFactionForSide(state, side);
+    byId('pass-title').textContent = controllerName(side) + ', take command';
+    byId('pass-text').textContent = 'Pass the device to ' + controllerName(side) + ' (' + faction.name + '). The operation map is ready for day ' + state.day + '.';
+    byId('pass-emblem').innerHTML = emblemSvg(faction.id);
+    byId('pass-emblem').style.color = faction.color;
+    passAction = () => {
+      selectedTile = { x: state.heroes[side].x, y: state.heroes[side].y };
+      renderAll();
+    };
+    byId('pass-overlay').classList.remove('hidden');
+  }
+
+  async function runAiTurn() {
+    if (aiRunning || !state || state.mode !== 'ai') return;
+    const version = sessionVersion;
+    aiRunning = true;
+    renderAll();
+    await delay(450);
+    if (version !== sessionVersion) return;
+    let actions = 0;
+    while (version === sessionVersion && state && state.status === 'playing' && state.turn === 'enemy' && actions < 6) {
+      const target = C.chooseAiTarget(state, 'enemy');
+      if (!target) break;
+      const result = C.moveHero(state, 'enemy', target.x, target.y);
+      if (!result.ok) break;
+      actions += 1;
+      selectedTile = { x: state.heroes.enemy.x, y: state.heroes.enemy.y };
+      renderAll();
+      await delay(360);
+      if (version !== sessionVersion) return;
+      if (result.encounter) {
+        await resolveEncounter(result.encounter);
+        if (version !== sessionVersion) return;
+        break;
+      }
+      if (state.status !== 'playing' || state.heroes.enemy.movement <= 0) break;
+    }
+    await delay(250);
+    if (version !== sessionVersion) return;
+    if (state && state.status === 'playing' && state.turn === 'enemy') C.advanceTurn(state);
+    aiRunning = false;
+    if (state) {
+      selectedTile = { x: state.heroes[state.turn].x, y: state.heroes[state.turn].y };
+      renderAll();
+    }
+  }
+
+  function battleCampaignSide(battleSide) {
+    if (!currentBattle) return null;
+    return battleSide === 'attacker' ? currentBattle.attackerSide : currentBattle.defenderSide;
+  }
+
+  function battleSideColor(battleSide) {
+    const campaignSide = battleCampaignSide(battleSide);
+    return campaignSide === 'neutral' ? '#b7b49f' : sideColor(campaignSide);
+  }
+
+  function battleSideName(battleSide) {
+    return battleSide === 'attacker' ? currentBattle.attackerName : currentBattle.defenderName;
+  }
+
+  function battleControllerName(battleSide) {
+    const campaignSide = battleCampaignSide(battleSide);
+    if (campaignSide === 'neutral') return 'Neutral garrison';
+    if (currentBattle.mode === 'hotseat') return controllerName(campaignSide);
+    return currentBattle.humanSide === battleSide ? 'Your command' : 'AI command';
+  }
+
+  function canControlBattleSide(battleSide) {
+    if (!currentBattle || currentBattle.status !== 'active' || battleBusy) return false;
+    if (currentBattle.activeSide !== battleSide) return false;
+    return currentBattle.humanSide === 'both' || currentBattle.humanSide === battleSide;
+  }
+
+  function resolveEncounter(encounter) {
+    const version = sessionVersion;
+    const battle = C.createBattle(state, encounter);
+    if (!battle.humanSide) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          if (state && version === sessionVersion) {
+            C.autoResolveBattle(battle);
+            C.applyBattleResult(state, battle);
+            renderAll();
+          }
+          resolve();
+        }, 420);
+      });
+    }
+    return new Promise(resolve => {
+      currentBattle = battle;
+      selectedBattleUnit = null;
+      battleBusy = false;
+      battleCompletion = resolve;
+      byId('battle-overlay').classList.remove('hidden');
+      renderBattle();
+      runAiBattleIfNeeded();
+    });
+  }
+
+  function renderBattleSidePanel(battleSide) {
+    const units = currentBattle.units.filter(unit => unit.side === battleSide);
+    const color = battleSideColor(battleSide);
+    const active = currentBattle.activeSide === battleSide && currentBattle.status === 'active';
+    return '<div class="battle-side-heading" style="--side-color:' + color + '"><span>' + escapeHtml(battleControllerName(battleSide)) + ' // ' + battleSide + '</span><strong>' + escapeHtml(battleSideName(battleSide)) + '</strong></div>' +
+      '<div class="battle-stack-list">' + units.map(unit => {
+        const stats = C.UNITS[unit.unit];
+        return '<div class="battle-stack' + (unit.totalHp <= 0 ? ' destroyed' : '') + '" style="--faction-color:' + color + '"><span class="unit-icon">' + unitSvg(stats.icon) + '</span><span><strong>' + escapeHtml(unit.name) + '</strong><small>' + Math.max(0, unit.totalHp) + '/' + unit.maxTotalHp + ' HP · RNG ' + stats.range + '</small></span><span class="stack-count">' + unit.count + '</span></div>';
+      }).join('') + '</div>';
+  }
+
+  function renderBattle() {
+    if (!currentBattle) return;
+    const battle = currentBattle;
+    byId('battle-title').textContent = battle.attackerName + ' vs ' + battle.defenderName;
+    byId('battle-round').textContent = battle.round;
+    const activeCampaignSide = battleCampaignSide(battle.activeSide);
+    const phaseColor = battleSideColor(battle.activeSide);
+    byId('battle-phase').style.setProperty('--phase-color', phaseColor);
+    byId('battle-phase').textContent = (battle.mode === 'hotseat' && activeCampaignSide !== 'neutral' ? controllerName(activeCampaignSide) + ' // ' : battle.humanSide === battle.activeSide ? 'Your command // ' : 'AI command // ') + battle.activeSide + ' phase';
+    const attackerPanel = byId('battle-attacker-panel');
+    const defenderPanel = byId('battle-defender-panel');
+    attackerPanel.style.setProperty('--side-color', battleSideColor('attacker'));
+    defenderPanel.style.setProperty('--side-color', battleSideColor('defender'));
+    attackerPanel.classList.toggle('active-side', battle.activeSide === 'attacker' && battle.status === 'active');
+    defenderPanel.classList.toggle('active-side', battle.activeSide === 'defender' && battle.status === 'active');
+    attackerPanel.innerHTML = renderBattleSidePanel('attacker');
+    defenderPanel.innerHTML = renderBattleSidePanel('defender');
+
+    const selected = selectedBattleUnit ? C.getBattleUnit(battle, selectedBattleUnit) : null;
+    const reachable = selected && canControlBattleSide(selected.side) ? C.getBattleReachable(battle, selected.id) : [];
+    const targets = selected && canControlBattleSide(selected.side) ? C.getAttackableTargets(battle, selected.id) : [];
+    const reachableKeys = new Set(reachable.map(tile => tile.x + ',' + tile.y));
+    const targetKeys = new Set(targets.map(unit => unit.x + ',' + unit.y));
+    const cells = [];
+    for (let y = 0; y < battle.rows; y += 1) {
+      for (let x = 0; x < battle.cols; x += 1) {
+        const unit = C.getBattleUnitAt(battle, x, y);
+        const obstacle = battle.obstacles.some(cell => cell.x === x && cell.y === y);
+        const key = x + ',' + y;
+        const classes = ['battle-cell', obstacle ? 'obstacle' : '', reachableKeys.has(key) ? 'reachable' : '', targetKeys.has(key) ? 'targetable' : ''].filter(Boolean).join(' ');
+        let content = '';
+        let label = String.fromCharCode(65 + x) + (y + 1);
+        if (unit) {
+          const stats = C.UNITS[unit.unit];
+          const color = battleSideColor(unit.side);
+          const unitClasses = ['battle-unit', unit.side, selectedBattleUnit === unit.id ? 'selected' : '', unit.acted ? 'acted' : ''].filter(Boolean).join(' ');
+          content = '<span class="' + unitClasses + '" style="--unit-color:' + color + '">' + unitSvg(stats.icon) + '<span class="battle-unit-count">' + unit.count + '</span><span class="hp-track"><span class="hp-fill" style="display:block;width:' + Math.max(0, unit.totalHp / unit.maxTotalHp * 100) + '%"></span></span></span>';
+          label += ', ' + unit.name + ', ' + unit.count + ' units, ' + unit.totalHp + ' HP';
+        }
+        cells.push('<button type="button" class="' + classes + '" data-x="' + x + '" data-y="' + y + '"' + (unit ? ' data-unit-id="' + unit.id + '"' : '') + ' role="gridcell" aria-label="' + escapeHtml(label) + '">' + content + '</button>');
+      }
+    }
+    byId('battlefield').innerHTML = cells.join('');
+
+    let message = 'Select a stack for the active phase. Blue tiles are movement; red stacks are valid targets.';
+    if (battle.status === 'finished') message = (battle.winner === 'attacker' ? battle.attackerName : battle.defenderName) + ' controls the field. Return to the campaign to apply casualties and capture orders.';
+    else if (battleBusy || (battle.humanSide !== 'both' && battle.humanSide !== battle.activeSide)) message = 'AI command is calculating its battle phase…';
+    else if (selected) message = selected.name + ' // ' + selected.count + ' units // ' + selected.totalHp + ' HP. ' + (selected.moved ? 'Movement spent; choose a target or hold position.' : 'Move to a blue tile, attack a red stack, or hold position.');
+    byId('battle-message').textContent = message;
+    byId('battle-log').innerHTML = battle.log.slice(-7).reverse().map(entry => '<div><strong>R' + entry.round + ':</strong> ' + escapeHtml(entry.text) + '</div>').join('');
+
+    const finished = battle.status === 'finished';
+    byId('battle-continue').classList.toggle('hidden', !finished);
+    byId('battle-wait').classList.toggle('hidden', finished);
+    byId('battle-end-phase').classList.toggle('hidden', finished);
+    byId('battle-wait').disabled = !selected || !canControlBattleSide(selected.side) || selected.acted;
+    byId('battle-end-phase').disabled = !canControlBattleSide(battle.activeSide);
+    byId('battle-end-phase').innerHTML = (battle.mode === 'hotseat' ? 'End ' + battle.activeSide + ' phase' : 'End phase') + ' <span>→</span>';
+  }
+
+  function handleBattleCell(x, y) {
+    const battle = currentBattle;
+    if (!battle || battle.status !== 'active' || battleBusy || !canControlBattleSide(battle.activeSide)) return;
+    const unit = C.getBattleUnitAt(battle, x, y);
+    const selected = selectedBattleUnit ? C.getBattleUnit(battle, selectedBattleUnit) : null;
+    if (unit && unit.side === battle.activeSide) {
+      selectedBattleUnit = unit.id;
+      renderBattle();
+      return;
+    }
+    if (!selected) {
+      toast(unit ? 'Select one of your active stacks first.' : 'Select an active stack first.');
+      return;
+    }
+    if (unit && unit.side !== selected.side) {
+      const result = C.attackBattleUnit(battle, selected.id, unit.id);
+      if (!result.ok) toast(result.error);
+      selectedBattleUnit = null;
+      renderBattle();
+      return;
+    }
+    if (!unit) {
+      const result = C.moveBattleUnit(battle, selected.id, x, y);
+      if (!result.ok) toast(result.error);
+      renderBattle();
+    }
+  }
+
+  function holdBattleUnit() {
+    if (!currentBattle || !selectedBattleUnit) return;
+    const result = C.waitBattleUnit(currentBattle, selectedBattleUnit);
+    if (!result.ok) toast(result.error);
+    selectedBattleUnit = null;
+    renderBattle();
+  }
+
+  function endBattlePhase() {
+    const battle = currentBattle;
+    if (!battle || !canControlBattleSide(battle.activeSide)) return;
+    selectedBattleUnit = null;
+    C.completeBattlePhase(battle);
+    renderBattle();
+    if (battle.status !== 'active') return;
+    if (battle.mode === 'hotseat' && battle.humanSide === 'both') showBattlePass();
+    else runAiBattleIfNeeded();
+  }
+
+  function showBattlePass() {
+    const battle = currentBattle;
+    const battleSide = battle.activeSide;
+    const campaignSide = battleCampaignSide(battleSide);
+    const faction = C.getFactionForSide(state, campaignSide);
+    byId('pass-title').textContent = controllerName(campaignSide) + ', take the battle';
+    byId('pass-text').textContent = 'Pass the device for the ' + battleSide + ' phase in round ' + battle.round + '. ' + battleSideName(battleSide) + ' is ready for orders.';
+    byId('pass-emblem').innerHTML = faction ? emblemSvg(faction.id) : brandSvg();
+    byId('pass-emblem').style.color = battleSideColor(battleSide);
+    passAction = () => renderBattle();
+    byId('pass-overlay').classList.remove('hidden');
+  }
+
+  function runAiBattleIfNeeded() {
+    const battle = currentBattle;
+    if (!battle || battle.status !== 'active' || battle.humanSide === 'both' || battle.humanSide === battle.activeSide || battleBusy) return;
+    const version = sessionVersion;
+    battleBusy = true;
+    renderBattle();
+    setTimeout(() => {
+      if (version !== sessionVersion) return;
+      if (currentBattle !== battle) {
+        if (!currentBattle) battleBusy = false;
+        return;
+      }
+      if (battle.status !== 'active') return;
+      C.runBattleAiPhase(battle, battle.activeSide);
+      if (battle.status === 'active') C.completeBattlePhase(battle);
+      battleBusy = false;
+      renderBattle();
+    }, 520);
+  }
+
+  function continueAfterBattle() {
+    const battle = currentBattle;
+    if (!battle || battle.status !== 'finished') return;
+    C.applyBattleResult(state, battle);
+    currentBattle = null;
+    selectedBattleUnit = null;
+    battleBusy = false;
+    byId('battle-overlay').classList.add('hidden');
+    const completion = battleCompletion;
+    battleCompletion = null;
+    renderAll();
+    if (completion) completion();
+  }
+
+  function openHelp() {
+    byId('help-overlay').classList.remove('hidden');
+  }
+
+  function closeHelp() {
+    byId('help-overlay').classList.add('hidden');
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.mode-button').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+    byId('player-faction-options').addEventListener('click', event => {
+      const button = event.target.closest('[data-faction]');
+      if (button) selectFaction('player', button.dataset.faction);
+    });
+    byId('enemy-faction-options').addEventListener('click', event => {
+      const button = event.target.closest('[data-faction]');
+      if (button) selectFaction('enemy', button.dataset.faction);
+    });
+    byId('start-button').addEventListener('click', startGame);
+    byId('how-to-start').addEventListener('click', openHelp);
+    byId('help-button').addEventListener('click', openHelp);
+    byId('help-close').addEventListener('click', closeHelp);
+    byId('help-done').addEventListener('click', closeHelp);
+    byId('help-overlay').addEventListener('click', event => {
+      if (event.target === byId('help-overlay')) closeHelp();
+    });
+    byId('restart-button').addEventListener('click', () => {
+      if (window.confirm('Restart and return to faction selection?')) showStartScreen();
+    });
+    byId('end-restart').addEventListener('click', showStartScreen);
+    byId('end-turn-button').addEventListener('click', endTurn);
+    byId('adventure-map').addEventListener('click', event => {
+      const tile = event.target.closest('[data-x][data-y]');
+      if (tile) handleMapSelection(Number(tile.dataset.x), Number(tile.dataset.y));
+    });
+    byId('context-panel').addEventListener('click', event => {
+      const move = event.target.closest('[data-action="move"]');
+      if (move) confirmMove();
+      const recruitButton = event.target.closest('[data-recruit]');
+      if (recruitButton) recruit(recruitButton.dataset.recruit);
+    });
+    byId('battlefield').addEventListener('click', event => {
+      const cell = event.target.closest('[data-x][data-y]');
+      if (cell) handleBattleCell(Number(cell.dataset.x), Number(cell.dataset.y));
+    });
+    byId('battle-wait').addEventListener('click', holdBattleUnit);
+    byId('battle-end-phase').addEventListener('click', endBattlePhase);
+    byId('battle-continue').addEventListener('click', continueAfterBattle);
+    byId('pass-continue').addEventListener('click', () => {
+      byId('pass-overlay').classList.add('hidden');
+      const action = passAction;
+      passAction = null;
+      if (action) action();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !byId('help-overlay').classList.contains('hidden')) closeHelp();
+    });
+  }
+
+  function init() {
+    byId('start-emblem').innerHTML = brandSvg();
+    bindEvents();
+    renderStartOptions();
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
