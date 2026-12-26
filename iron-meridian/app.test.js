@@ -127,7 +127,7 @@ test("solo startup renders the full campaign interface", () => {
   assert.equal(app.elements["game-screen"].classList.contains("hidden"), false);
   assert.equal(app.elements["start-screen"].classList.contains("hidden"), true);
   assert.equal((app.elements["adventure-map"].innerHTML.match(/class="map-tile/g) || []).length, 96);
-  assert.match(app.elements["hero-panel"].innerHTML, /Allied Compact/);
+  assert.match(app.elements["hero-panel"].innerHTML, /Concord Union/);
   assert.match(app.elements["resource-bar"].innerHTML, /600/);
   assert.match(app.elements["context-panel"].innerHTML, /Recruitment/);
 });
@@ -155,7 +155,7 @@ test("selecting a guarded destination twice opens and renders the tactical battl
   assert.equal(app.elements["battle-overlay"].classList.contains("hidden"), false);
   assert.equal((app.elements["battlefield"].innerHTML.match(/class="battle-cell/g) || []).length, 35);
   assert.match(app.elements["battle-title"].textContent, /Cmdr\. Eva Shaw/);
-  assert.match(app.elements["battle-attacker-panel"].innerHTML, /Ranger Squad/);
+  assert.match(app.elements["battle-attacker-panel"].innerHTML, /Concord Rifle Squad/);
   assert.match(app.elements["battle-defender-panel"].innerHTML, /Militia/);
   assert.equal(app.elements["battle-continue"].classList.contains("hidden"), true);
 });
@@ -164,10 +164,10 @@ test("choosing the opposing faction swaps the two setup sides", () => {
   const app = loadApp();
   app.elements["player-faction-options"].dispatch("click", {
     target: {
-      closest: () => ({ dataset: { faction: "soviet" } })
+      closest: () => ({ dataset: { faction: "vanguard" } })
     }
   });
-  assert.equal(app.elements["setup-summary"].textContent, "Soviets versus Allies // Solo campaign");
+  assert.equal(app.elements["setup-summary"].textContent, "Vanguard versus Concord // Solo campaign");
 });
 
 test("restarting during a battle invalidates the old session before a new campaign", () => {

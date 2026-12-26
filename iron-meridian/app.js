@@ -5,7 +5,7 @@
   const byId = id => document.getElementById(id);
   let state = null;
   let mode = "ai";
-  let selectedFactions = { player: "allies", enemy: "soviet" };
+  let selectedFactions = { player: "concord", enemy: "vanguard" };
   let selectedTile = null;
   let currentBattle = null;
   let selectedBattleUnit = null;
@@ -36,13 +36,13 @@
   }
 
   function emblemSvg(factionId) {
-    if (factionId === "allies") {
+    if (factionId === "concord") {
       return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="1"/><path d="M50 12L58 39L88 50L58 61L50 88L42 61L12 50L42 39Z" fill="currentColor"/><circle cx="50" cy="50" r="8" fill="#17201b"/></svg>';
     }
-    if (factionId === "soviet") {
+    if (factionId === "vanguard") {
       return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="2"/><path d="M50 8L61 37L93 38L68 57L77 89L50 70L23 89L32 57L7 38L39 37Z" fill="currentColor"/><path d="M50 27L55 43L72 44L59 55L63 72L50 63L37 72L41 55L28 44L45 43Z" fill="#17201b"/></svg>';
     }
-    if (factionId === "axis") {
+    if (factionId === "dominion") {
       return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M50 5L95 50L50 95L5 50Z" stroke="currentColor" stroke-width="3"/><path d="M50 20L80 50L50 80L20 50Z" fill="currentColor"/><path d="M50 32L68 50L50 68L32 50Z" fill="#17201b"/><circle cx="50" cy="50" r="6" fill="currentColor"/></svg>';
     }
     return brandSvg();

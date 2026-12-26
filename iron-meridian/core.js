@@ -6,57 +6,57 @@
   "use strict";
 
   const FACTIONS = {
-    allies: {
-      id: "allies",
-      name: "Allied Compact",
-      short: "Allies",
+    concord: {
+      id: "concord",
+      name: "Concord Union",
+      short: "Concord",
       color: "#69a9d8",
       dark: "#244d68",
       motto: "Hold the line. Open the road.",
       description: "Balanced combined-arms forces with exceptional strategic mobility.",
       bonus: "Field Logistics: +1 movement each turn.",
       heroNames: ["Cmdr. Eva Shaw", "Gen. Marcus Hale"],
-      units: ["rangers", "sherman", "fieldGun", "engineers"]
+      units: ["concordRifles", "chargerTank", "longbowGun", "pathfinders"]
     },
-    soviet: {
-      id: "soviet",
-      name: "Soviet Directorate",
-      short: "Soviets",
+    vanguard: {
+      id: "vanguard",
+      name: "Vanguard Directorate",
+      short: "Vanguard",
       color: "#d36b62",
       dark: "#682f2d",
-      motto: "Depth is victory.",
+      motto: "Break their line. Hold the breach.",
       description: "Hard-hitting infantry and armor built for relentless offensives.",
-      bonus: "Deep Battle: +15% damage dealt in battle.",
-      heroNames: ["Kommander Anya Petrova", "Gen. Alexei Volkov"],
-      units: ["conscripts", "t34", "katyusha", "scouts"]
+      bonus: "Relentless Offensive: +15% damage dealt in battle.",
+      heroNames: ["Director Anya Voss", "Marshal Darian Krell"],
+      units: ["vanguardRifles", "vanguardTank", "salvoBattery", "vanguardScouts"]
     },
-    axis: {
-      id: "axis",
-      name: "Axis Pact",
-      short: "Axis",
+    dominion: {
+      id: "dominion",
+      name: "Iron Dominion",
+      short: "Dominion",
       color: "#c5a55a",
       dark: "#5c4c25",
       motto: "Steel endures.",
       description: "Durable professionals and advanced weapons built to hold ground.",
       bonus: "Armored Doctrine: takes 15% less damage in battle.",
-      heroNames: ["Kommander Lena Vogel", "Gen. Otto Brenner"],
-      units: ["grenadiers", "panther", "flak", "pioneers"]
+      heroNames: ["Warden Lena Kade", "Marshal Dain Rokar"],
+      units: ["dominionSentinels", "bastionTank", "aegisBattery", "dominionOutriders"]
     }
   };
 
   const UNITS = {
-    rangers: { name: "Ranger Squad", role: "Line infantry", hp: 10, attack: 5, defense: 5, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 100, steel: 0, fuel: 0 }, icon: "infantry" },
-    sherman: { name: "Charger Tank", role: "Medium armor", hp: 30, attack: 8, defense: 8, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 240, steel: 3, fuel: 1 }, icon: "tank" },
-    fieldGun: { name: "Field Gun", role: "Artillery", hp: 12, attack: 7, defense: 3, damage: 6, range: 3, movement: 2, packSize: 2, cost: { credits: 200, steel: 2, fuel: 1 }, icon: "artillery" },
-    engineers: { name: "Engineer Team", role: "Reconnaissance", hp: 8, attack: 6, defense: 3, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
-    conscripts: { name: "Conscript Squad", role: "Line infantry", hp: 10, attack: 5, defense: 5, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 100, steel: 0, fuel: 0 }, icon: "infantry" },
-    t34: { name: "T-34 Tank", role: "Medium armor", hp: 30, attack: 9, defense: 7, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 240, steel: 3, fuel: 1 }, icon: "tank" },
-    katyusha: { name: "Katyusha Battery", role: "Rocket artillery", hp: 12, attack: 8, defense: 3, damage: 5, range: 4, movement: 2, packSize: 2, cost: { credits: 220, steel: 2, fuel: 1 }, icon: "artillery" },
-    scouts: { name: "Recon Patrol", role: "Reconnaissance", hp: 8, attack: 6, defense: 3, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
-    grenadiers: { name: "Grenadier Squad", role: "Line infantry", hp: 12, attack: 5, defense: 6, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 110, steel: 0, fuel: 0 }, icon: "infantry" },
-    panther: { name: "Panther Tank", role: "Heavy armor", hp: 34, attack: 8, defense: 9, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 250, steel: 3, fuel: 1 }, icon: "tank" },
-    flak: { name: "Flak Battery", role: "Dual-purpose gun", hp: 14, attack: 7, defense: 5, damage: 5, range: 2, movement: 2, packSize: 2, cost: { credits: 210, steel: 2, fuel: 1 }, icon: "artillery" },
-    pioneers: { name: "Pioneer Team", role: "Reconnaissance", hp: 9, attack: 6, defense: 4, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
+    concordRifles: { name: "Concord Rifle Squad", role: "Line infantry", hp: 10, attack: 5, defense: 5, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 100, steel: 0, fuel: 0 }, icon: "infantry" },
+    chargerTank: { name: "Concord Charger Tank", role: "Medium armor", hp: 30, attack: 8, defense: 8, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 240, steel: 3, fuel: 1 }, icon: "tank" },
+    longbowGun: { name: "Longbow Field Gun", role: "Artillery", hp: 12, attack: 7, defense: 3, damage: 6, range: 3, movement: 2, packSize: 2, cost: { credits: 200, steel: 2, fuel: 1 }, icon: "artillery" },
+    pathfinders: { name: "Pathfinder Team", role: "Reconnaissance", hp: 8, attack: 6, defense: 3, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
+    vanguardRifles: { name: "Vanguard Rifle Squad", role: "Line infantry", hp: 10, attack: 5, defense: 5, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 100, steel: 0, fuel: 0 }, icon: "infantry" },
+    vanguardTank: { name: "Vanguard Medium Tank", role: "Medium armor", hp: 30, attack: 9, defense: 7, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 240, steel: 3, fuel: 1 }, icon: "tank" },
+    salvoBattery: { name: "Salvo Rocket Battery", role: "Rocket artillery", hp: 12, attack: 8, defense: 3, damage: 5, range: 4, movement: 2, packSize: 2, cost: { credits: 220, steel: 2, fuel: 1 }, icon: "artillery" },
+    vanguardScouts: { name: "Vanguard Recon Patrol", role: "Reconnaissance", hp: 8, attack: 6, defense: 3, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
+    dominionSentinels: { name: "Dominion Sentinel Squad", role: "Line infantry", hp: 12, attack: 5, defense: 6, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 110, steel: 0, fuel: 0 }, icon: "infantry" },
+    bastionTank: { name: "Bastion Heavy Tank", role: "Heavy armor", hp: 34, attack: 8, defense: 9, damage: 7, range: 1, movement: 4, packSize: 2, cost: { credits: 250, steel: 3, fuel: 1 }, icon: "tank" },
+    aegisBattery: { name: "Aegis Gun Battery", role: "Dual-purpose gun", hp: 14, attack: 7, defense: 5, damage: 5, range: 2, movement: 2, packSize: 2, cost: { credits: 210, steel: 2, fuel: 1 }, icon: "artillery" },
+    dominionOutriders: { name: "Dominion Outrider Team", role: "Reconnaissance", hp: 9, attack: 6, defense: 4, damage: 2, range: 1, movement: 5, packSize: 4, cost: { credits: 90, steel: 0, fuel: 0 }, icon: "scout" },
     militia: { name: "Militia", role: "Garrison infantry", hp: 10, attack: 4, defense: 4, damage: 3, range: 1, movement: 3, packSize: 5, cost: { credits: 0, steel: 0, fuel: 0 }, icon: "infantry" },
     armoredCar: { name: "Armored Car", role: "Garrison armor", hp: 20, attack: 6, defense: 6, damage: 5, range: 1, movement: 4, packSize: 2, cost: { credits: 0, steel: 0, fuel: 0 }, icon: "tank" },
     neutralGun: { name: "Field Artillery", role: "Garrison artillery", hp: 12, attack: 6, defense: 3, damage: 5, range: 3, movement: 2, packSize: 2, cost: { credits: 0, steel: 0, fuel: 0 }, icon: "artillery" }
@@ -158,7 +158,7 @@
   }
 
   function createHero(side, factionId, x, y, nameIndex) {
-    const maxMovement = 8 + (factionId === "allies" ? 1 : 0);
+    const maxMovement = 8 + (factionId === "concord" ? 1 : 0);
     return {
       side,
       faction: factionId,
@@ -643,8 +643,8 @@
     const attackerFaction = attacker.side === "attacker" ? battle.attackerFaction : battle.defenderFaction;
     const defenderFaction = defender.side === "attacker" ? battle.attackerFaction : battle.defenderFaction;
     let factionModifier = 1;
-    if (attackerFaction === "soviet") factionModifier *= 1.15;
-    if (defenderFaction === "axis") factionModifier *= 0.85;
+    if (attackerFaction === "vanguard") factionModifier *= 1.15;
+    if (defenderFaction === "dominion") factionModifier *= 0.85;
     if (isCounter) factionModifier *= 0.5;
     return Math.max(1, Math.round(attacker.count * attack.damage * attackFactor * variance * factionModifier));
   }

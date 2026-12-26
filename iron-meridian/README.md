@@ -1,8 +1,8 @@
 # Iron Meridian
 
-Iron Meridian is an original, dependency-free browser strategy prototype. It combines an adventure map, persistent army stacks, resource sites, town recruitment, and tactical battles with an alternate-history WWII setting.
+Iron Meridian is an original, dependency-free browser strategy prototype. It combines an adventure map, persistent army stacks, resource sites, town recruitment, and tactical battles in a mid-century alternate-history setting.
 
-The setting and artwork are original. Factions use geometric emblems rather than real-world extremist symbols.
+The three factions, their commanders and units, the setting, and the artwork are original. They draw only on broad WWII-era archetypes—combined arms, massed offensives, and durable elite forces—and do not represent real countries, regimes, or armies. Factions use geometric emblems rather than real-world symbols.
 
 ## Play
 
@@ -36,9 +36,9 @@ Neutral garrisons remain AI-controlled in hotseat battles.
 
 | Faction | Doctrine | Strength |
 | --- | --- | --- |
-| Allied Compact | Field Logistics | +1 adventure-map movement each turn |
-| Soviet Directorate | Deep Battle | +15% damage dealt in battle |
-| Axis Pact | Armored Doctrine | Takes 15% less damage in battle |
+| Concord Union | Field Logistics | +1 adventure-map movement each turn |
+| Vanguard Directorate | Relentless Offensive | +15% damage dealt in battle |
+| Iron Dominion | Armored Doctrine | Takes 15% less damage in battle |
 
 Each faction has infantry, armor, artillery, and reconnaissance units with distinct names and stat variations.
 

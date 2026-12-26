@@ -11,8 +11,24 @@ function guardedEncounter(state, side, x, y) {
   return result.encounter;
 }
 
+test("faction catalog uses original identities and valid unique unit rosters", () => {
+  assert.deepEqual(Object.keys(C.FACTIONS), ["concord", "vanguard", "dominion"]);
+  assert.deepEqual(Object.values(C.FACTIONS).map(faction => faction.name), ["Concord Union", "Vanguard Directorate", "Iron Dominion"]);
+  const roster = new Set();
+  Object.values(C.FACTIONS).forEach(faction => {
+    assert.equal(faction.units.length, 4);
+    assert.equal(faction.heroNames.length, 2);
+    faction.units.forEach(unitId => {
+      assert.ok(C.UNITS[unitId], "Missing unit " + unitId);
+      assert.equal(roster.has(unitId), false, "Duplicate unit " + unitId);
+      roster.add(unitId);
+    });
+  });
+  assert.equal(roster.size, 12);
+});
+
 test("initial campaign creates a valid map, armies, sites, and separate stockpiles", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   assert.equal(state.status, "playing");
   assert.equal(state.map.tiles.length, 96);
   assert.equal(state.sites.length, 11);
@@ -27,13 +43,13 @@ test("initial campaign creates a valid map, armies, sites, and separate stockpil
 });
 
 test("campaign setup rejects duplicate factions and unknown modes", () => {
-  assert.throws(() => C.createInitialState("allies", "allies", "ai"), /different factions/);
-  assert.throws(() => C.createInitialState("allies", "soviet", "unknown"), /Unknown game mode/);
-  assert.throws(() => C.createInitialState("unknown", "soviet", "ai"), /Unknown faction/);
+  assert.throws(() => C.createInitialState("concord", "concord", "ai"), /different factions/);
+  assert.throws(() => C.createInitialState("concord", "vanguard", "unknown"), /Unknown game mode/);
+  assert.throws(() => C.createInitialState("unknown", "vanguard", "ai"), /Unknown faction/);
 });
 
 test("movement spends terrain costs, excludes river tiles, and captures an unguarded site", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   const reachable = C.getReachableTiles(state, "player");
   assert.ok(reachable.length > 20);
   assert.equal(reachable.some(tile => C.getTile(state, tile.x, tile.y).terrain === "w"), false);
@@ -46,13 +62,13 @@ test("movement spends terrain costs, excludes river tiles, and captures an ungua
   assert.equal(state.heroes.player.y, 6);
   assert.equal(result.cost, expectedRoute.cost);
   assert.equal(state.heroes.player.movement, state.heroes.player.maxMovement - expectedRoute.cost);
-  const hillState = C.createInitialState("allies", "soviet", "ai");
+  const hillState = C.createInitialState("concord", "vanguard", "ai");
   assert.equal(C.moveHero(hillState, "player", 2, 6).cost, 2);
   assert.equal(state.stats.player.sitesCaptured, 1);
 });
 
 test("a guarded site creates an encounter and remains uncaptured before battle", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   const encounter = guardedEncounter(state, "player", 2, 4);
   assert.equal(encounter.targetType, "site");
   assert.equal(encounter.targetId, "fuel-west");
@@ -61,31 +77,31 @@ test("a guarded site creates an encounter and remains uncaptured before battle",
 });
 
 test("recruitment requires the active turn and a friendly town, then deducts only that side's resources", () => {
-  const state = C.createInitialState("allies", "soviet", "hotseat");
-  assert.equal(C.recruitUnit(state, "enemy", "scouts").ok, false);
-  const playerResult = C.recruitUnit(state, "player", "engineers");
+  const state = C.createInitialState("concord", "vanguard", "hotseat");
+  assert.equal(C.recruitUnit(state, "enemy", "vanguardScouts").ok, false);
+  const playerResult = C.recruitUnit(state, "player", "pathfinders");
   assert.equal(playerResult.ok, true, playerResult.error);
   assert.equal(state.resources.player.credits, 510);
   assert.equal(state.resources.enemy.credits, 600);
-  assert.equal(state.heroes.player.army.find(stack => stack.unit === "engineers").count, 4);
+  assert.equal(state.heroes.player.army.find(stack => stack.unit === "pathfinders").count, 4);
   C.advanceTurn(state);
-  const enemyResult = C.recruitUnit(state, "enemy", "scouts");
+  const enemyResult = C.recruitUnit(state, "enemy", "vanguardScouts");
   assert.equal(enemyResult.ok, true, enemyResult.error);
   assert.equal(state.resources.enemy.credits, 510);
   assert.equal(state.resources.player.credits, 510);
-  assert.equal(C.recruitUnit(state, "player", "rangers").ok, false);
+  assert.equal(C.recruitUnit(state, "player", "concordRifles").ok, false);
 });
 
 test("recruitment is rejected away from a friendly town", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   C.moveHero(state, "player", 2, 6);
-  const result = C.recruitUnit(state, "player", "engineers");
+  const result = C.recruitUnit(state, "player", "pathfinders");
   assert.equal(result.ok, false);
   assert.match(result.error, /friendly town/);
 });
 
 test("turn advancement alternates hotseat commanders, resets movement, and pays fair later-turn income", () => {
-  const state = C.createInitialState("allies", "soviet", "hotseat");
+  const state = C.createInitialState("concord", "vanguard", "hotseat");
   C.moveHero(state, "player", 2, 6);
   const firstEnemy = C.advanceTurn(state);
   assert.equal(firstEnemy.side, "enemy");
@@ -107,7 +123,7 @@ test("turn advancement alternates hotseat commanders, resets movement, and pays 
 });
 
 test("hotseat players can move only during their own map turns", () => {
-  const state = C.createInitialState("allies", "soviet", "hotseat");
+  const state = C.createInitialState("concord", "vanguard", "hotseat");
   assert.equal(C.moveHero(state, "enemy", 9, 1).ok, false);
   assert.equal(C.moveHero(state, "player", 2, 6).ok, true);
   C.advanceTurn(state);
@@ -117,20 +133,20 @@ test("hotseat players can move only during their own map turns", () => {
 });
 
 test("battle creation identifies solo and hotseat control, including AI neutral garrisons", () => {
-  const solo = C.createInitialState("allies", "soviet", "ai");
+  const solo = C.createInitialState("concord", "vanguard", "ai");
   const soloEncounter = guardedEncounter(solo, "player", 2, 4);
   const soloBattle = C.createBattle(solo, soloEncounter);
   assert.equal(soloBattle.humanSide, "attacker");
   assert.equal(soloBattle.activeSide, "attacker");
   assert.equal(soloBattle.units.length, 4);
 
-  const hotseat = C.createInitialState("allies", "soviet", "hotseat");
+  const hotseat = C.createInitialState("concord", "vanguard", "hotseat");
   const neutralEncounter = guardedEncounter(hotseat, "player", 2, 4);
   const neutralBattle = C.createBattle(hotseat, neutralEncounter);
   assert.equal(neutralBattle.humanSide, "attacker");
   assert.equal(neutralBattle.defenderSide, "neutral");
 
-  const versus = C.createInitialState("allies", "soviet", "hotseat");
+  const versus = C.createInitialState("concord", "vanguard", "hotseat");
   versus.heroes.player.x = 9;
   versus.heroes.player.y = 1;
   const heroEncounter = guardedEncounter(versus, "player", 10, 1);
@@ -141,7 +157,7 @@ test("battle creation identifies solo and hotseat control, including AI neutral 
 });
 
 test("tactical movement is range-limited and can be spent only once", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   const battle = C.createBattle(state, guardedEncounter(state, "player", 2, 4));
   const unit = C.livingUnits(battle, "attacker")[0];
   const reachable = C.getBattleReachable(battle, unit.id);
@@ -156,7 +172,7 @@ test("tactical movement is range-limited and can be spent only once", () => {
 });
 
 test("tactical attacks enforce range, damage the target, and consume the stack action", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   const battle = C.createBattle(state, guardedEncounter(state, "player", 2, 4));
   const attacker = C.livingUnits(battle, "attacker")[0];
   const defender = C.livingUnits(battle, "defender")[0];
@@ -177,7 +193,7 @@ test("tactical attacks enforce range, damage the target, and consume the stack a
 });
 
 test("battle phases alternate and a new round resets movement and actions", () => {
-  const state = C.createInitialState("allies", "soviet", "hotseat");
+  const state = C.createInitialState("concord", "vanguard", "hotseat");
   const battle = C.createBattle(state, guardedEncounter(state, "player", 2, 4));
   const attacker = C.livingUnits(battle, "attacker")[0];
   attacker.acted = true;
@@ -195,7 +211,7 @@ test("battle phases alternate and a new round resets movement and actions", () =
 });
 
 test("auto-resolution finishes a battle and applies survivors and capture to the campaign", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   const battle = C.createBattle(state, guardedEncounter(state, "player", 2, 4));
   const initialPlayerArmy = C.armyCount(state.heroes.player.army);
   C.autoResolveBattle(battle);
@@ -215,7 +231,7 @@ test("auto-resolution finishes a battle and applies survivors and capture to the
 });
 
 test("capturing the original enemy command wins immediately", () => {
-  const state = C.createInitialState("allies", "soviet", "hotseat");
+  const state = C.createInitialState("concord", "vanguard", "hotseat");
   state.heroes.player.x = 9;
   state.heroes.player.y = 1;
   state.heroes.enemy.x = 0;
@@ -229,7 +245,7 @@ test("capturing the original enemy command wins immediately", () => {
 });
 
 test("destroying the opposing field hero applies the campaign result", () => {
-  const state = C.createInitialState("allies", "soviet", "hotseat");
+  const state = C.createInitialState("concord", "vanguard", "hotseat");
   state.heroes.player.x = 9;
   state.heroes.player.y = 1;
   const battle = C.createBattle(state, guardedEncounter(state, "player", 10, 1));
@@ -248,7 +264,7 @@ test("destroying the opposing field hero applies the campaign result", () => {
 });
 
 test("AI chooses a legal campaign destination and can resolve a neutral encounter without a human side", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   C.advanceTurn(state);
   const target = C.chooseAiTarget(state, "enemy");
   assert.ok(target);
@@ -264,7 +280,7 @@ test("AI chooses a legal campaign destination and can resolve a neutral encounte
 });
 
 test("the round limit decides a stalled battle by surviving strength", () => {
-  const state = C.createInitialState("allies", "soviet", "ai");
+  const state = C.createInitialState("concord", "vanguard", "ai");
   const battle = C.createBattle(state, guardedEncounter(state, "player", 2, 4));
   battle.round = battle.maxRounds;
   battle.activeSide = "defender";
