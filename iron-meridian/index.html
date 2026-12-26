@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111714">
+  <title>Iron Meridian — Alternate-History Strategy</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="background-grid" aria-hidden="true"></div>
+
+  <section id="start-screen" class="start-screen">
+    <div class="start-topline"><span>AN ORIGINAL BROWSER STRATEGY PROTOTYPE</span><span>1947 // THE WAR THAT NEVER ENDED</span></div>
+    <div class="start-hero">
+      <div class="start-emblem" id="start-emblem" aria-hidden="true"></div>
+      <p class="eyebrow">A TURN-BASED CAMPAIGN FOR ONE OR TWO COMMANDERS</p>
+      <h1>IRON<br><span>MERIDIAN</span></h1>
+      <p class="start-deck">The old alliances shattered. A new resource changed the war. Draw your front line, build your army, and take the enemy command.</p>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-section">
+        <div class="section-label"><span>01</span><h2>Choose command mode</h2></div>
+        <div class="mode-switch" role="group" aria-label="Command mode">
+          <button id="mode-ai" class="mode-button active" type="button" data-mode="ai">
+            <span class="mode-icon" aria-hidden="true">◆</span>
+            <span><strong>Solo command</strong><small>You versus the AI</small></span>
+          </button>
+          <button id="mode-hotseat" class="mode-button" type="button" data-mode="hotseat">
+            <span class="mode-icon" aria-hidden="true">◆◆</span>
+            <span><strong>Hotseat</strong><small>Two players, one device</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-section faction-setup">
+        <div class="section-label"><span>02</span><h2>Choose factions</h2></div>
+        <div class="setup-grid">
+          <div class="faction-column">
+            <h3 id="player-faction-label">Your faction</h3>
+            <div id="player-faction-options" class="faction-options"></div>
+          </div>
+          <div class="versus-mark" aria-hidden="true">VS</div>
+          <div class="faction-column">
+            <h3 id="enemy-faction-label">AI opponent</h3>
+            <div id="enemy-faction-options" class="faction-options"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <p id="setup-summary">Field Logistics versus Deep Battle</p>
+        <button id="start-button" class="primary-button large" type="button">Begin operation <span>→</span></button>
+      </div>
+    </div>
+
+    <div class="start-footer">
+      <button id="how-to-start" class="text-button" type="button">How to play</button>
+      <span>Adventure map · Persistent armies · Tactical battles · Hotseat</span>
+    </div>
+  </section>
+
+  <header id="game-header" class="topbar hidden">
+    <div class="brand-block">
+      <div id="header-emblem" class="header-emblem" aria-hidden="true"></div>
+      <div><strong>IRON MERIDIAN</strong><span>OPERATION COMMAND</span></div>
+    </div>
+    <div id="resource-bar" class="resource-bar" aria-label="Resources"></div>
+    <div class="topbar-actions">
+      <button id="help-button" class="icon-button" type="button" aria-label="How to play" title="How to play">?</button>
+      <button id="restart-button" class="secondary-button" type="button">Restart</button>
+      <button id="end-turn-button" class="primary-button" type="button">End turn <span>→</span></button>
+    </div>
+  </header>
+
+  <main id="game-screen" class="game-screen hidden">
+    <div class="command-grid">
+      <aside id="hero-panel" class="panel hero-panel" aria-label="Active commander"></aside>
+
+      <section class="panel map-panel" aria-label="Adventure map">
+        <div class="panel-heading map-heading">
+          <div><span id="map-kicker" class="eyebrow">WESTERN THEATER</span><h2 id="map-title">Operation map</h2></div>
+          <div id="turn-badge" class="turn-badge"></div>
+        </div>
+        <div class="map-instruction" id="map-instruction">Select a highlighted tile to move your hero.</div>
+        <div id="map-scroll" class="map-scroll">
+          <div id="adventure-map" class="adventure-map" role="grid" aria-label="Campaign adventure map"></div>
+        </div>
+        <div class="map-legend" aria-label="Map legend">
+          <span><i class="legend-swatch plains"></i>Plains</span>
+          <span><i class="legend-swatch forest"></i>Forest</span>
+          <span><i class="legend-swatch hills"></i>Hills</span>
+          <span><i class="legend-swatch road"></i>Road</span>
+          <span><i class="legend-swatch water"></i>River</span>
+          <span><i class="legend-swatch reachable"></i>Reachable</span>
+        </div>
+        <div class="log-heading"><span>FIELD DISPATCHES</span><span id="log-day">DAY 1</span></div>
+        <div id="event-log" class="event-log" aria-live="polite"></div>
+      </section>
+
+      <aside id="context-panel" class="panel context-panel" aria-label="Tile and army orders"></aside>
+    </div>
+  </main>
+
+  <div id="battle-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="battle-title">
+    <div class="battle-shell">
+      <header class="battle-header">
+        <div><span class="eyebrow">TACTICAL ENGAGEMENT</span><h2 id="battle-title">Battle</h2></div>
+        <div class="battle-round-block"><span>ROUND</span><strong id="battle-round">1</strong></div>
+        <div id="battle-phase" class="battle-phase"></div>
+      </header>
+      <div class="battle-layout">
+        <aside id="battle-attacker-panel" class="battle-side-panel"></aside>
+        <section class="battlefield-section">
+          <div id="battle-message" class="battle-message" aria-live="polite"></div>
+          <div id="battlefield-scroll" class="battlefield-scroll"><div id="battlefield" class="battlefield" role="grid" aria-label="Tactical battlefield"></div></div>
+          <div class="battle-key"><span><i class="key-dot move"></i>Move</span><span><i class="key-dot attack"></i>Attack</span><span><i class="key-dot crater"></i>Crater</span></div>
+        </section>
+        <aside id="battle-defender-panel" class="battle-side-panel"></aside>
+      </div>
+      <footer class="battle-footer">
+        <div id="battle-log" class="battle-log" aria-live="polite"></div>
+        <div class="battle-actions">
+          <button id="battle-wait" class="secondary-button" type="button">Hold position</button>
+          <button id="battle-end-phase" class="primary-button" type="button">End phase <span>→</span></button>
+          <button id="battle-continue" class="primary-button hidden" type="button">Return to campaign <span>→</span></button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="pass-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <div class="pass-card">
+      <span class="eyebrow">HOTSEAT COMMAND</span>
+      <div id="pass-emblem" class="pass-emblem" aria-hidden="true"></div>
+      <h2 id="pass-title">Pass the device</h2>
+      <p id="pass-text">The next commander is ready.</p>
+      <button id="pass-continue" class="primary-button large" type="button">I am ready <span>→</span></button>
+    </div>
+  </div>
+
+  <div id="help-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-card">
+      <button id="help-close" class="overlay-close" type="button" aria-label="Close instructions">×</button>
+      <span class="eyebrow">FIELD MANUAL</span>
+      <h2 id="help-title">How to command</h2>
+      <div class="help-grid">
+        <section><span class="help-number">01</span><h3>Move with purpose</h3><p>On the adventure map, select a highlighted tile. Roads and plains cost 1 movement; forests and hills cost 2. Rivers are impassable except at road bridges.</p></section>
+        <section><span class="help-number">02</span><h3>Build your economy</h3><p>Capture credit depots, steel works, refineries, and towns. Owned sites pay income at the start of your later turns. Move onto a friendly town to recruit.</p></section>
+        <section><span class="help-number">03</span><h3>Fight tactical battles</h3><p>Select a stack, move to a blue tile, then select a red target. Each stack acts once per round. Artillery fires at range; surviving stacks counterattack.</p></section>
+        <section><span class="help-number">04</span><h3>Win the campaign</h3><p>Destroy the opposing field hero or capture their original command town. Casualties persist after battle, so preserve experienced stacks.</p></section>
+      </div>
+      <div class="hotseat-note"><strong>Hotseat:</strong> players alternate map turns and battle phases. Use the pass-device screens before handing over control.</div>
+      <button id="help-done" class="primary-button" type="button">Understood</button>
+    </div>
+  </div>
+
+  <div id="end-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="end-card">
+      <span class="eyebrow">OPERATION CONCLUDED</span>
+      <div id="end-emblem" class="end-emblem" aria-hidden="true"></div>
+      <h2 id="end-title">Victory</h2>
+      <p id="end-text"></p>
+      <div id="end-stats" class="end-stats"></div>
+      <button id="end-restart" class="primary-button large" type="button">New operation <span>→</span></button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
